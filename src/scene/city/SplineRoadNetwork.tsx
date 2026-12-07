@@ -118,7 +118,7 @@ export const SplineRoadNetwork: React.FC<{ onSelectTruck: () => void }> = ({ onS
   const paverCrossSidewalk = useMemo(() => getPbrMaterial('sidewalk_paver_stone', 1, 3), []);
 
   const gantryPose = useMemo(() => sampleHighwayLane(0.39, 0), []);
-  const signPose = useMemo(() => sampleHighwayLane(0.52, 0), []);
+  const signPose = useMemo(() => sampleHighwayLane(0.63, 0), []);
   const viaductPoses = useMemo(() => [0.16, 0.24, 0.32].map((t) => sampleHighwayLane(t, 0)), []);
 
   const yMum = TIER_Y.MUMBAI;

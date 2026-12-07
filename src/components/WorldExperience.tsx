@@ -8,6 +8,7 @@ import { PostProcessing } from '@/scene/effects/PostProcessing';
 import { GlassHUD } from '@/components/hud/GlassHUD';
 import { MobileScanView } from '@/components/MobileScanView';
 import { OVERVIEW_CAMERA, WORLD_ZONES } from '@/data/worldLayout';
+import { LIVE_REEFER_POSE } from '@/scene/core/FleetTelemetryRef';
 import { useWorldStore } from '@/stores/useWorldStore';
 import { soundEngine } from '@/audio/SoundEngine';
 
@@ -62,16 +63,72 @@ const OpenWorldIsland: React.FC<{ roomCode: string }> = ({ roomCode }) => {
     if (audioEnabled) soundEngine.setZone(activeMilestone);
   }, [activeMilestone, audioEnabled]);
 
-  // Smooth Guided Tour auto-advance
+  // Unhurried Event-Driven Cinema Auto-Play Loop (Zero artificial 4.8s cuts!)
   useEffect(() => {
     if (!isAutoPlaying) return;
-    const intervalMs = tourSpeed > 1 ? 2800 : 4800;
-    const timer = window.setInterval(() => {
-      const cur = useWorldStore.getState().activeMilestone;
-      selectMilestone((cur + 1) % WORLD_ZONES.length);
-    }, intervalMs);
-    return () => window.clearInterval(timer);
-  }, [isAutoPlaying, tourSpeed, selectMilestone]);
+    let cancelled = false;
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const id = window.setTimeout(resolve, ms);
+        cleanupTimers.push(id);
+      });
+    const cleanupTimers: number[] = [];
+
+    const runDirectorCycle = async () => {
+      const store = useWorldStore.getState();
+      if (store.inspector) store.closeInspector();
+
+      while (!cancelled) {
+        const speed = useWorldStore.getState().tourSpeed || 1;
+        const waitScaled = (baseMs: number) => sleep(Math.round(baseMs / speed));
+
+        // Act 1A: Igatpuri Farm & Intake Conveyor (01)
+        useWorldStore.getState().selectMilestone(0);
+        await waitScaled(6500);
+        if (cancelled) break;
+
+        // Act 1B: Pre-Cool & QR-04 Gate Launch (walks, scans, waves all-clear, auto-triggers Ghat Chase-Cam)
+        useWorldStore.getState().selectMilestone(1);
+        await waitScaled(4500);
+        if (cancelled) break;
+
+        useWorldStore.getState().startQrScan('QR-04');
+        await sleep(3400);
+        if (cancelled) break;
+
+        // Act 2: Full Kasara Ghat Chase-Cam tracking AST-17 until it nears MIDC (u >= 0.48)
+        useWorldStore.getState().startChaseCam();
+        const chaseDeadline = Date.now() + Math.round(24000 / speed);
+        while (!cancelled && Date.now() < chaseDeadline) {
+          if (LIVE_REEFER_POSE.initialized && LIVE_REEFER_POSE.u >= 0.48) break;
+          await sleep(320);
+        }
+        if (cancelled) break;
+
+        // Act 3: Unobstructed Andheri MIDC Cutaway Conveyors & 4-Bucket Sorting (15s at 1x)
+        useWorldStore.getState().selectMilestone(3);
+        await waitScaled(15000);
+        if (cancelled) break;
+
+        // Act 4: Rebuilt Spacious Mumbai Colaba B2B & Bandra B2C Deliveries (16s at 1x)
+        useWorldStore.getState().selectMilestone(4);
+        await waitScaled(16000);
+        if (cancelled) break;
+
+        // Act 5: True Dark-Slate Thermal X-Ray & Reverse Firewall Mode (12s at 1x)
+        useWorldStore.getState().selectMilestone(5);
+        await waitScaled(12000);
+        if (cancelled) break;
+      }
+    };
+
+    runDirectorCycle();
+
+    return () => {
+      cancelled = true;
+      cleanupTimers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [isAutoPlaying]);
 
   // Presentation Mode mobile QR sync (BroadcastChannel + Astro server API)
   useEffect(() => {
@@ -125,7 +182,11 @@ const OpenWorldIsland: React.FC<{ roomCode: string }> = ({ roomCode }) => {
         toggleCinemaMode();
       } else if (e.key === 'Escape') {
         closeInspector();
-        useWorldStore.setState({ showPresentationQR: false });
+        useWorldStore.setState({
+          showPresentationQR: false,
+          showMilestoneAtlas: false,
+          showWorldGuide: false,
+        });
       }
     };
     window.addEventListener('keydown', onKeyDown);

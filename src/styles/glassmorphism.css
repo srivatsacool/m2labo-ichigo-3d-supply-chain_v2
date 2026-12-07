@@ -62,3 +62,8 @@
     transition: none !important;
   }
 }
+
+astro-dev-toolbar {
+  display: none !important;
+  pointer-events: none !important;
+}

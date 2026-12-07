@@ -163,7 +163,7 @@ const ColdMistWisps: React.FC = () => {
     const origins: [number, number, number][] = [
       [-29.5, TIER_Y.IGATPURI + 0.4, -2.5],
       [21.0, TIER_Y.MIDC + 0.4, 1.4],
-      [7.8, TIER_Y.MIDC + 0.4, -0.2],
+      [7.6, TIER_Y.MIDC + 0.4, -1.0],
     ];
     const items: Array<{ ox: number; oy: number; oz: number; phase: number; speed: number; dx: number; dz: number }> = [];
     origins.forEach(([ox, oy, oz], oi) => {
@@ -211,12 +211,39 @@ const ColdMistWisps: React.FC = () => {
 const SCRATCH_ZENITH = new THREE.Color();
 const SCRATCH_MID = new THREE.Color();
 const SCRATCH_HORIZON = new THREE.Color();
+const SCRATCH_FOG = new THREE.Color();
+const SCRATCH_SUN = new THREE.Color();
+const SCRATCH_HEMI_SKY = new THREE.Color();
+const SCRATCH_HEMI_GROUND = new THREE.Color();
+
+const XRAY_PRESET: LightingPreset = {
+  zenith: '#07111C',
+  midSky: '#0C1D30',
+  horizon: '#142C45',
+  fog: '#0B1929',
+  fogDensity: 0.0044,
+  sunPos: [-35, 48, 25],
+  sunColor: '#6EA8DC',
+  sunIntensity: 0.82,
+  hemiSky: '#3A6690',
+  hemiGround: '#13212E',
+  hemiIntensity: 0.5,
+  envPreset: 'sunset',
+  envIntensity: 0.25,
+};
 
 export const WorldLighting: React.FC = () => {
   const timeOfDay = useWorldStore((s) => s.timeOfDay);
-  const preset = LIGHTING_PRESETS[timeOfDay];
+  const xrayFirewallMode = useWorldStore((s) => s.xrayFirewallMode);
+  const directorState = useWorldStore((s) => s.directorState);
+  const isXrayActive = xrayFirewallMode || directorState === 'REVERSE_FIREWALL_XRAY';
+
+  const preset = isXrayActive ? XRAY_PRESET : LIGHTING_PRESETS[timeOfDay];
   const cloudRefs = useRef<Array<THREE.Group | null>>([]);
   const skyMatRef = useRef<THREE.ShaderMaterial | null>(null);
+  const fogRef = useRef<THREE.FogExp2 | null>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const hemiLightRef = useRef<THREE.HemisphereLight | null>(null);
 
   const uniforms = useMemo(
     () => ({
@@ -228,17 +255,36 @@ export const WorldLighting: React.FC = () => {
     []
   );
 
-  // Smoothly update sky uniforms when Time-of-Day switches (zero allocations)
+  // Smoothly interpolate sky, fog, sun & hemisphere lights between Dawn/Morning/Sunset & Dark-Slate Thermal X-Ray
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    const blend = 1 - Math.exp(-3.4 * dt);
+
     if (skyMatRef.current) {
       SCRATCH_ZENITH.set(preset.zenith);
       SCRATCH_MID.set(preset.midSky);
       SCRATCH_HORIZON.set(preset.horizon);
-      skyMatRef.current.uniforms.uZenith.value.lerp(SCRATCH_ZENITH, dt * 3);
-      skyMatRef.current.uniforms.uMid.value.lerp(SCRATCH_MID, dt * 3);
-      skyMatRef.current.uniforms.uHorizon.value.lerp(SCRATCH_HORIZON, dt * 3);
+      skyMatRef.current.uniforms.uZenith.value.lerp(SCRATCH_ZENITH, blend);
+      skyMatRef.current.uniforms.uMid.value.lerp(SCRATCH_MID, blend);
+      skyMatRef.current.uniforms.uHorizon.value.lerp(SCRATCH_HORIZON, blend);
       skyMatRef.current.uniforms.uSunDir.value.set(...preset.sunPos).normalize();
+    }
+    if (fogRef.current) {
+      SCRATCH_FOG.set(preset.fog);
+      fogRef.current.color.lerp(SCRATCH_FOG, blend);
+      fogRef.current.density = THREE.MathUtils.lerp(fogRef.current.density, preset.fogDensity, blend);
+    }
+    if (sunLightRef.current) {
+      SCRATCH_SUN.set(preset.sunColor);
+      sunLightRef.current.color.lerp(SCRATCH_SUN, blend);
+      sunLightRef.current.intensity = THREE.MathUtils.lerp(sunLightRef.current.intensity, preset.sunIntensity, blend);
+    }
+    if (hemiLightRef.current) {
+      SCRATCH_HEMI_SKY.set(preset.hemiSky);
+      SCRATCH_HEMI_GROUND.set(preset.hemiGround);
+      hemiLightRef.current.color.lerp(SCRATCH_HEMI_SKY, blend);
+      hemiLightRef.current.groundColor.lerp(SCRATCH_HEMI_GROUND, blend);
+      hemiLightRef.current.intensity = THREE.MathUtils.lerp(hemiLightRef.current.intensity, preset.hemiIntensity, blend);
     }
     cloudRefs.current.forEach((grp, idx) => {
       if (!grp) return;
@@ -248,11 +294,11 @@ export const WorldLighting: React.FC = () => {
     });
   });
 
-  const isWarmGlow = timeOfDay === 'dawn' || timeOfDay === 'sunset';
+  const isWarmGlow = !isXrayActive && (timeOfDay === 'dawn' || timeOfDay === 'sunset');
 
   return (
     <group name="world-lighting-rig">
-      <fogExp2 attach="fog" args={[preset.fog, preset.fogDensity]} />
+      <fogExp2 ref={fogRef} attach="fog" args={[preset.fog, preset.fogDensity]} />
 
       {/* Dynamic Time-of-Day Sky Dome */}
       <mesh scale={[-1, 1, 1]}>
@@ -278,6 +324,7 @@ export const WorldLighting: React.FC = () => {
 
       {/* Single Shadow-Casting Directional Sun (2048x2048 PCFSoft, tightly fitted to corridor) */}
       <directionalLight
+        ref={sunLightRef}
         position={preset.sunPos}
         intensity={preset.sunIntensity}
         color={preset.sunColor}
@@ -293,8 +340,8 @@ export const WorldLighting: React.FC = () => {
         shadow-normalBias={0.035}
       />
 
-      <hemisphereLight args={[preset.hemiSky, preset.hemiGround, preset.hemiIntensity]} />
-      <ambientLight intensity={isWarmGlow ? 0.28 : 0.2} color={preset.sunColor} />
+      <hemisphereLight ref={hemiLightRef} args={[preset.hemiSky, preset.hemiGround, preset.hemiIntensity]} />
+      <ambientLight intensity={isXrayActive ? 0.14 : isWarmGlow ? 0.28 : 0.2} color={preset.sunColor} />
 
       {/* Warm Evening/Dawn Architectural Glow on HiMedia Polyhouses & Mumbai Patisserie */}
       <pointLight

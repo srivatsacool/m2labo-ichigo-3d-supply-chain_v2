@@ -28,6 +28,32 @@ function easeInOutQuad(p: number): number {
   return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 }
 
+function createColdRtoSignTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#18181B';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 22px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ZERO DROP · COLD RTO', w / 2, h / 2);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 const SubZonePin: React.FC<{
   position: [number, number, number];
   code: string;
@@ -102,7 +128,8 @@ const B2BDirectChoreography: React.FC<{
       smoothVanYaw.current = lerpAngle(smoothVanYaw.current, rotY, turnAlpha);
       const fadeIn = THREE.MathUtils.smoothstep(c, 0, 0.45);
       const fadeOut = 1 - THREE.MathUtils.smoothstep(c, 11.55, 12.0);
-      vanRef.current.position.set(vx, TIER_Y.MUMBAI + 0.04, -3.8);
+      // Park deep inside dedicated Colaba B2B service bay z = -5.4 clear of arterial road
+      vanRef.current.position.set(vx, TIER_Y.MUMBAI + 0.04, -5.4);
       vanRef.current.rotation.set(0, smoothVanYaw.current, 0);
       vanRef.current.scale.setScalar(Math.max(0.001, Math.min(fadeIn, fadeOut)));
     }
@@ -422,7 +449,9 @@ export const MumbaiDistrictChoreography: React.FC<MumbaiDistrictChoreographyProp
   const yMum = TIER_Y.MUMBAI;
   const chaosScenario = useWorldStore((s) => s.chaosScenario);
   const focusCameraAt = useWorldStore((s) => s.focusCameraAt);
+  const setHoveredTooltip = useWorldStore((s) => s.setHoveredTooltip);
   const forceAbsent = chaosScenario === 'b2c_absent';
+  const coldRtoTex = useMemo(() => createColdRtoSignTexture(), []);
 
   const qrRingB2B = useRef<THREE.Mesh | null>(null);
   const qrRingB2C = useRef<THREE.Mesh | null>(null);
@@ -442,20 +471,47 @@ export const MumbaiDistrictChoreography: React.FC<MumbaiDistrictChoreographyProp
           CHANNEL A — B2B COLABA / FORT HORECA BOULEVARD (z = -16..-2)
          ===================================================================== */}
       <group name="mumbai-b2b-horeca-district">
-        {/* Spacious Colaba Stone Sidewalk Apron */}
+        {/* Spacious Colaba Stone Sidewalk Apron + Zebra Crosswalks + Dedicated B2B Loading Bay */}
         <mesh position={[56.0, yMum + 0.03, -12.6]} material={colabaApronPbr} receiveShadow>
           <boxGeometry args={[17.8, 0.06, 13.6]} />
         </mesh>
+        <mesh position={[58.5, yMum + 0.05, -5.4]} receiveShadow>
+          <boxGeometry args={[11.2, 0.04, 2.8]} />
+          <meshStandardMaterial color="#334155" roughness={0.84} />
+        </mesh>
+        {/* Crisp Striped Zebra Crosswalks across Mumbai Boulevard */}
+        {[53.5, 65.5].map((cx, ci) =>
+          [-1.5, -0.5, 0.5, 1.5, 2.5].map((cz, si) => (
+            <mesh key={`xw-${ci}-${si}`} position={[cx, yMum + 0.08, cz]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[1.6, 0.45]} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.75} polygonOffset polygonOffsetFactor={-1} />
+            </mesh>
+          ))
+        )}
 
         {/* Luxury Patisserie & Café Umbrella Tables */}
-        <VoxelModel
-          assetId="AST-29"
-          position={[52.2, yMum, -9.2]}
-          rotation={[0, 0, 0]}
-          scale={getAssetScale('AST-29', 0.94)}
-          cursorPointer
-          onClick={() => onSelectLandmark('b2b_horeca', 'QR-09')}
-        />
+        <group
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredTooltip({
+              title: 'Colaba Heritage Patisserie (AST-29)',
+              badge: 'B2B HORECA · QR-09',
+              what: 'Flagship South Mumbai dessert & patisserie buyer.',
+              happening: 'Direct B2B cold delivery arriving in dedicated service bay.',
+              why: 'Eliminates wholesale mandi intermediaries for farm-fresh Brix 11.8° quality.',
+            });
+          }}
+          onPointerOut={() => setHoveredTooltip(null)}
+        >
+          <VoxelModel
+            assetId="AST-29"
+            position={[52.2, yMum, -9.2]}
+            rotation={[0, 0, 0]}
+            scale={getAssetScale('AST-29', 0.94)}
+            cursorPointer
+            onClick={() => onSelectLandmark('b2b_horeca', 'QR-09')}
+          />
+        </group>
         <VoxelModel
           assetId="AST-74"
           position={[49.8, yMum + 0.05, -5.6]}
@@ -557,11 +613,38 @@ export const MumbaiDistrictChoreography: React.FC<MumbaiDistrictChoreographyProp
           onClick={() => onSelectLandmark('b2c_milkrun', 'QR-09-B2C')}
         />
 
-        {/* Stop 3: Society Security Gatehouse (AST-68) + Contact Shadow + Art-Deco Tower (AST-52) */}
+        {/* Stop 3: Society Security Gatehouse (AST-68) + Overhead ZERO DROP COLD RTO Gantry + Art-Deco Tower (AST-52) */}
         <mesh position={[69.5, yMum + 0.02, 14.6]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[5.2, 3.6]} />
           <meshBasicMaterial color="#090D16" transparent opacity={0.24} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
         </mesh>
+        <group
+          position={[69.0, yMum + 2.85, 13.0]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredTooltip({
+              title: 'Zero Doorstep Abandonment · Cold RTO',
+              badge: 'QR-09-B2C HARD RULE',
+              what: 'Residential security gatehouse enforcing verified recipient handoff.',
+              happening: 'If a customer is absent, parcels never sit on doorsteps — van triggers Cold RTO back to MIDC.',
+              why: 'Prevents ambient spoilage and protects FSSAI cold-chain integrity.',
+            });
+          }}
+          onPointerOut={() => setHoveredTooltip(null)}
+        >
+          <mesh castShadow>
+            <boxGeometry args={[4.2, 0.9, 0.24]} />
+            <meshStandardMaterial color="#18181B" roughness={0.65} />
+          </mesh>
+          <mesh position={[0, 0, 0.13]}>
+            <planeGeometry args={[4.05, 0.78]} />
+            <meshStandardMaterial map={coldRtoTex} emissive="#F59E0B" emissiveMap={coldRtoTex} emissiveIntensity={0.65} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0, -0.13]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[4.05, 0.78]} />
+            <meshStandardMaterial map={coldRtoTex} emissive="#F59E0B" emissiveMap={coldRtoTex} emissiveIntensity={0.65} roughness={0.4} />
+          </mesh>
+        </group>
         <VoxelModel
           assetId="AST-68"
           position={[69.5, yMum, 14.6]}

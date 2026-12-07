@@ -15,9 +15,11 @@ import { ZoneMicroDetails } from './effects/ZoneMicroDetails';
 import { IgatpuriExitGateAssembly, LivingNpcWorld } from './characters/LivingNpcSystem';
 import { IntroCloudVeil } from './effects/IntroCloudVeil';
 import { ReverseFirewallXRay } from './effects/ReverseFirewallXRay';
+import { MilestoneBoards3D } from './effects/MilestoneBoards3D';
+import { IgatpuriFactoryLine, MidcFactoryLine } from './choreography/FactoryChoreography';
 import { TIER_Y, type FlowViewMode, type LandmarkKind } from '@/data/worldLayout';
 import { SSOT } from '@/data/ssot';
-import { useWorldStore } from '@/stores/useWorldStore';
+import { useWorldStore, type WorldTooltip } from '@/stores/useWorldStore';
 
 interface SupplyChainWorldProps {
   activeMilestone: number;
@@ -71,8 +73,9 @@ const QrPedestalNode: React.FC<{
   gateCode: string;
   active: boolean;
   onClick: () => void;
-}> = ({ position, active, onClick }) => {
+}> = ({ position, gateCode, active, onClick }) => {
   const ringRef = useRef<THREE.Mesh | null>(null);
+  const setHoveredTooltip = useWorldStore((s) => s.setHoveredTooltip);
 
   useFrame(({ clock }) => {
     if (!ringRef.current) return;
@@ -82,7 +85,20 @@ const QrPedestalNode: React.FC<{
   });
 
   return (
-    <group position={position}>
+    <group
+      position={position}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHoveredTooltip({
+          title: `QR Custody Gate ${gateCode}`,
+          badge: 'CLICK TO WALK & SCAN',
+          what: `Field verification kiosk (${gateCode}) wired to M²Labo ERP.`,
+          happening: active ? 'Checkpoint active / verified in current custody chain.' : 'Ready for AST-76 mobile QR scan verification.',
+          why: 'Click in 3rd-Person or Explore mode to make the operator walk up, scan, and wave all-clear.',
+        });
+      }}
+      onPointerOut={() => setHoveredTooltip(null)}
+    >
       <VoxelModel assetId="AST-36" scale={1.12} cursorPointer onClick={onClick} />
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 0]}>
         <ringGeometry args={[0.68, 0.96, 16]} />
@@ -125,6 +141,8 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
   const playMode = useWorldStore((s) => s.playMode);
   const activeQrScan = useWorldStore((s) => s.activeQrScan);
   const directorState = useWorldStore((s) => s.directorState);
+  const setHoveredTooltip = useWorldStore((s) => s.setHoveredTooltip);
+  const tip = (t: WorldTooltip | null) => setHoveredTooltip(t);
   const effectiveShowLabels =
     showLabels &&
     playMode !== 'firstPerson' &&
@@ -155,6 +173,9 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
       <OpenWorldVistas />
       <IntroCloudVeil />
       <ReverseFirewallXRay />
+      <MilestoneBoards3D />
+      <IgatpuriFactoryLine />
+      <MidcFactoryLine />
       <SplineRoadNetwork onSelectTruck={() => onSelectLandmark('truck', 'GPS-5°C')} />
       <IgatpuriExitGateAssembly onSelect={onSelectLandmark} onSelectQr={startQrScan} />
       <LivingNpcWorld />
@@ -174,8 +195,22 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
         />
 
         {/* HiMedia Hydroponic Polyhouses (AST-23) */}
-        <VoxelModel assetId="AST-23" position={[-56, yIgt, -6]} rotation={[0, 0.06, 0]} scale={0.88} cursorPointer onClick={() => onSelectLandmark('farm', 'QR-L1')} />
-        <VoxelModel assetId="AST-23" position={[-54, yIgt, 4.5]} rotation={[0, -0.05, 0]} scale={0.8} cursorPointer onClick={() => onSelectLandmark('farm', 'QR-L1')} />
+        <group
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            tip({
+              title: 'HiMedia / Higronics Polyhouses',
+              badge: 'OUTSIDE CUSTODY FENCE',
+              what: 'Protected tabletop hydroponic strawberry greenhouses at Igatpuri (+14m).',
+              happening: 'Harvested crimson crates exit toward the AST-55 handover arch.',
+              why: 'M²Labo custody begins strictly at QR-01 inside AST-55, never upstream.',
+            });
+          }}
+          onPointerOut={() => tip(null)}
+        >
+          <VoxelModel assetId="AST-23" position={[-56, yIgt, -6]} rotation={[0, 0.06, 0]} scale={0.88} cursorPointer onClick={() => onSelectLandmark('farm', 'QR-L1')} />
+          <VoxelModel assetId="AST-23" position={[-54, yIgt, 4.5]} rotation={[0, -0.05, 0]} scale={0.8} cursorPointer onClick={() => onSelectLandmark('farm', 'QR-L1')} />
+        </group>
 
         {/* Vertical Hydroponic Strawberry Towers (AST-24) */}
         <VoxelModel assetId="AST-24" position={[-48.2, yIgt, -7.2]} scale={1.2} cursorPointer onClick={() => onSelectLandmark('farm')} />
@@ -220,10 +255,24 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
           <meshBasicMaterial color="#090D16" transparent opacity={0.26} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
         </mesh>
         <VoxelModel assetId="AST-25" position={[-36.5, yIgt, -2.5]} scale={0.88} cursorPointer onClick={() => onSelectLandmark('precool', 'QR-01')} />
-        <VoxelModel assetId="AST-26" position={[-29.5, yIgt, -4.6]} rotation={[0, -0.22, 0]} scale={0.94} cursorPointer onClick={() => onSelectLandmark('precool', 'QR-02')} />
+        <group
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            tip({
+              title: 'Igatpuri 4.2°C Pre-Cool Chamber',
+              badge: 'HARD GATE ≤ 4.5°C',
+              what: 'Blast-cooling intake & EPS master packing station (AST-26).',
+              happening: 'Intake conveyor feeds freshly harvested berries into chilled racks.',
+              why: 'Hard-blocks any batch above 4.5°C before QR-04 FASTag dispatch.',
+            });
+          }}
+          onPointerOut={() => tip(null)}
+        >
+          <VoxelModel assetId="AST-26" position={[-29.5, yIgt, -4.6]} rotation={[0, -0.22, 0]} scale={0.94} cursorPointer onClick={() => onSelectLandmark('precool', 'QR-02')} />
+        </group>
         <pointLight position={[-29.5, yIgt + 2.4, -3.2]} color="#7FE3F5" intensity={3.2} distance={9} decay={2} />
 
-        <VoxelModel assetId="AST-37" position={[-29.5, yIgt + 3.0, -2.2]} scale={1.2} />
+        <VoxelModel assetId="AST-37" position={[-29.5, yIgt + 3.0, -2.2]} scale={0.86} />
         <VoxelModel assetId="AST-02" position={[-35.0, yIgt + 0.05, 2.0]} rotation={[0, 0.5, 0]} scale={1.08} cursorPointer onClick={() => onSelectLandmark('precool', 'QR-01')} />
         <VoxelModel assetId="AST-38" position={[-33.2, yIgt + 0.05, 2.2]} rotation={[0, 1.1, 0]} scale={1.05} />
         <VoxelModel assetId="AST-16" position={[-36.8, yIgt + 1.15, 0.6]} scale={1.4} />
@@ -293,14 +342,28 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
           <meshBasicMaterial color="#090D16" transparent opacity={0.26} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
         </mesh>
 
-        {/* AST-28 MIDC Cold Hub rendered cleanly opaque (built-in architectural cutaway front — ZERO murky glass!) */}
-        <VoxelModel
-          assetId="AST-28"
-          position={[21, yMidc + 0.05, -3.2]}
-          scale={1.08}
-          cursorPointer
-          onClick={() => onSelectLandmark('cold_storage', 'QR-05')}
-        />
+        {/* AST-28 MIDC Cold Hub rendered cleanly opaque (unobstructed front cutaway!) */}
+        <group
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            tip({
+              title: 'Andheri MIDC Cold Hub (AST-28)',
+              badge: '2.5°C · STRICT FIFO',
+              what: 'Central sorting, 4-Bucket QC & Vegibus fulfillment hub.',
+              happening: 'Crates unload at BAY 01, sort B1–B4, and pack for B2B/B2C dispatch.',
+              why: 'Core processing heart bridging Sahyadri farms to Mumbai last-mile delivery.',
+            });
+          }}
+          onPointerOut={() => tip(null)}
+        >
+          <VoxelModel
+            assetId="AST-28"
+            position={[21, yMidc + 0.05, -3.2]}
+            scale={1.08}
+            cursorPointer
+            onClick={() => onSelectLandmark('cold_storage', 'QR-05')}
+          />
+        </group>
         <pointLight position={[21, yMidc + 3.8, -2.5]} color="#7FE3F5" intensity={5.2} distance={16} decay={2} />
 
         {/* Interior Cold Storage Racks (AST-31), 4-Bucket QC (AST-32), Vegibus Desk (AST-34) */}
@@ -318,7 +381,8 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
         <VoxelModel assetId="AST-04" position={[18.5, yMidc + 0.1, 1.0]} rotation={[0, 3.1, 0]} scale={1.08} cursorPointer onClick={() => onSelectLandmark('cold_storage', 'QR-07')} />
         <VoxelModel assetId="AST-01" position={[25.5, yMidc + 0.1, 1.5]} rotation={[0, -0.8, 0]} scale={1.08} cursorPointer onClick={() => onSelectLandmark('packing_desk', 'QR-08')} />
         <VoxelModel assetId="AST-38" position={[14.2, yMidc + 0.1, 1.0]} rotation={[0, 0.4, 0]} scale={1.05} />
-        <VoxelModel assetId="AST-37" position={[21, yMidc + 4.4, 2.2]} scale={1.3} />
+        {/* Compact fascia-mounted 4.5C/2.5C readout clear of the cutaway interior */}
+        <VoxelModel assetId="AST-37" position={[25.6, yMidc + 6.4, -1.6]} scale={0.62} />
 
         <QrPedestalNode position={[14.6, yMidc + 0.08, 2.2]} gateCode="QR-05" active={activeMilestone === 3 || !!verifiedGates['QR-05']} onClick={() => startQrScan('QR-05')} />
         <QrPedestalNode position={[29.8, yMidc + 0.08, 2.2]} gateCode="QR-08" active={activeMilestone === 3 || !!verifiedGates['QR-08']} onClick={() => startQrScan('QR-08')} />
@@ -337,9 +401,23 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
 
       {/* =====================================================================
           ZONE 06 — FROXEL AST-53 FROZEN SECONDARY & REVERSE FIREWALL ANNEX (y = +3.0m)
-          Relocated to West side wing [7.8, yMidc+0.05, -2.6] so AST-28 is 100% unobstructed!
+          Tucked cleanly into recessed West wing [7.6, yMidc+0.05, -3.4]
          ===================================================================== */}
-      <group name="zone-06-ast53-frozen-annex" position={[7.8, yMidc + 0.05, -2.6]}>
+      <group
+        name="zone-06-ast53-frozen-annex"
+        position={[7.6, yMidc + 0.05, -3.4]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          tip({
+            title: 'Frozen Annex (-18°C) & Firewall',
+            badge: 'QR-06 / QR-10 ZERO-MIX',
+            what: 'Recessed deep-freeze wing housing AST-33, Ichigo Pops & AST-35 Firewall.',
+            happening: 'Receives Grade B3 side-conveyor berries; isolates Flow B EPS from Flow A bags.',
+            why: 'Zero Doorstep Abandonment + strict Flow A (MIDC) vs Flow B (Igatpuri) firewall.',
+          });
+        }}
+        onPointerOut={() => tip(null)}
+      >
         <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[12.0, 7.6]} />
           <meshBasicMaterial color="#090D16" transparent opacity={0.26} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />

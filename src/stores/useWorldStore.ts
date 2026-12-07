@@ -12,6 +12,7 @@ export type PlayMode = 'journey' | 'thirdPerson' | 'firstPerson' | 'overview';
 export type TimeOfDay = 'dawn' | 'morning' | 'midday' | 'sunset';
 export type ChaosScenario = 'none' | 'ghat_jam' | 'precool_breach' | 'fastag_hold' | 'reverse_mix' | 'b2c_absent';
 export type DirectorMode = 'cinema' | 'explore';
+export type TourSpeed = 0.5 | 1 | 2;
 export type DirectorState =
   | 'INTRO_CLOUDS'
   | 'OVERVIEW_SWEEP'
@@ -27,6 +28,14 @@ export interface CinemaCaption {
   title: string;
   subtitle: string;
   gate?: string;
+}
+
+export interface WorldTooltip {
+  title: string;
+  badge: string;
+  what: string;
+  happening: string;
+  why: string;
 }
 
 export interface ActiveQrScan {
@@ -48,7 +57,7 @@ interface WorldState {
   activeMilestone: number;
   resetSignal: number;
   isAutoPlaying: boolean;
-  tourSpeed: number;
+  tourSpeed: TourSpeed;
   showLabels: boolean;
   chaosScenario: ChaosScenario;
   cinemaMode: boolean;
@@ -64,7 +73,7 @@ interface WorldState {
   verifiedGates: Record<string, number>;
   cameraFocusOverride: CameraFocusOverride | null;
 
-  // Cinema Director state machine
+  // Cinema Director & Guided UX state
   directorMode: DirectorMode;
   directorState: DirectorState;
   gateLockedMode: boolean;
@@ -73,6 +82,9 @@ interface WorldState {
   introSeq: number;
   reeferLaunchSeq: number;
   cinemaCaption: CinemaCaption | null;
+  hoveredTooltip: WorldTooltip | null;
+  showMilestoneAtlas: boolean;
+  showWorldGuide: boolean;
 
   setPlayMode: (mode: PlayMode) => void;
   setFlowMode: (mode: FlowViewMode) => void;
@@ -97,7 +109,7 @@ interface WorldState {
   cancelQrScan: () => void;
   focusCameraAt: (pos: [number, number, number], target: [number, number, number]) => void;
 
-  // Director actions
+  // Director & UX actions
   setDirectorMode: (mode: DirectorMode) => void;
   setDirectorState: (state: DirectorState, caption?: CinemaCaption | null) => void;
   skipIntro: () => void;
@@ -106,6 +118,9 @@ interface WorldState {
   toggleXrayFirewall: () => void;
   startChaseCam: () => void;
   triggerReeferLaunch: () => void;
+  setHoveredTooltip: (tip: WorldTooltip | null) => void;
+  toggleMilestoneAtlas: (force?: boolean) => void;
+  toggleWorldGuide: (force?: boolean) => void;
 }
 
 const CHAOS_CYCLE: ChaosScenario[] = ['none', 'ghat_jam', 'precool_breach', 'fastag_hold', 'reverse_mix', 'b2c_absent'];
@@ -124,36 +139,36 @@ function milestoneToDirectorState(idx: number): { state: DirectorState; caption:
   if (idx === 3) {
     return {
       state: 'MIDC_CUTAWAY',
-      caption: { title: 'ACT 3 · ANDHERI MIDC COLD HUB', subtitle: '2.5°C Open Dollhouse Cutaway · 4-Bucket QC & Vegibus Packing', gate: z.primaryGate },
+      caption: { title: 'ACT 3 · ANDHERI MIDC COLD HUB', subtitle: '2.5°C Receiving Conveyor · 4-Bucket QC Sorting & Vegibus Packing', gate: z.primaryGate },
     };
   }
   if (idx === 4) {
     return {
       state: 'DUAL_CHANNEL_DELIVERY',
-      caption: { title: 'ACT 4 · MUMBAI DUAL-CHANNEL SPLIT', subtitle: 'Colaba B2B HoReCa Direct vs Bandra B2C 3PL Milk-Run & Cold RTO', gate: z.primaryGate },
+      caption: { title: 'ACT 4 · REBUILT MUMBAI COASTAL PRECINCT', subtitle: 'Colaba B2B Dedicated Bay vs Bandra B2C Milk-Run & Cold RTO', gate: z.primaryGate },
     };
   }
   if (idx === 5) {
     return {
       state: 'REVERSE_FIREWALL_XRAY',
-      caption: { title: 'ZERO-MIXING REVERSE FIREWALL X-RAY', subtitle: '-18.0°C Frozen Annex · Flow A Cyan (MIDC) vs Flow B Amber (Igatpuri)', gate: 'QR-10' },
+      caption: { title: 'THERMAL X-RAY & REVERSE FIREWALL', subtitle: '-18.0°C Frozen Annex · Flow A Cyan (MIDC) vs Flow B Amber (Igatpuri)', gate: 'QR-10' },
     };
   }
   if (idx === 2) {
     return {
       state: 'ZONE_IDLE',
-      caption: { title: 'ACT 2 · KASARA GHAT EXPRESS CORRIDOR', subtitle: 'Samruddhi Tunnel & Sahyadri Monsoon Gorge · ≤ 5.0°C Reefer Transit', gate: z.primaryGate },
+      caption: { title: 'ACT 2 · KASARA GHAT EXPRESS CORRIDOR', subtitle: 'Samruddhi Tunnel & Sahyadri Waterfall · ≤ 5.0°C Reefer Transit', gate: z.primaryGate },
     };
   }
   if (idx === 1) {
     return {
       state: 'ZONE_IDLE',
-      caption: { title: 'ACT 1 · FARM HANDOVER & PRE-COOL', subtitle: '≤ 4.5°C Pre-Cool Chamber · QR-04 FASTag > ₹1,000 Dispatch Check', gate: z.primaryGate },
+      caption: { title: 'ACT 1 · FARM HANDOVER & PRE-COOL CONVEYOR', subtitle: '≤ 4.5°C Intake Tray & Pallet Jack · QR-04 FASTag > ₹1,000 Gate', gate: z.primaryGate },
     };
   }
   return {
     state: 'ZONE_IDLE',
-    caption: { title: 'ACT 1 · IGATPURI HIGHLANDS (OUTSIDE CUSTODY)', subtitle: 'HiMedia Hydroponic Polyhouses → M²Labo Custody Starts at AST-55 Arch', gate: z.primaryGate },
+    caption: { title: 'ACT 1 · IGATPURI HIGHLANDS (OUTSIDE CUSTODY)', subtitle: 'HiMedia Polyhouses → Workers Carry Crates Through AST-55 Custody Arch', gate: z.primaryGate },
   };
 }
 
@@ -189,8 +204,11 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   reeferLaunchSeq: 0,
   cinemaCaption: {
     title: 'M²LABO BHARAT · ICHIGO® DIGITAL TWIN',
-    subtitle: 'Descending over the Sahyadri Cold-Chain Corridor · Igatpuri to Mumbai',
+    subtitle: 'Descending through Sahyadri Clouds · Igatpuri Farms to Mumbai Coast',
   },
+  hoveredTooltip: null,
+  showMilestoneAtlas: false,
+  showWorldGuide: false,
 
   setPlayMode: (mode) =>
     set((s) => ({
@@ -220,24 +238,37 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       activeMilestone: clamped,
       introCompleted: true,
       directorState: mapped.state,
-      xrayFirewallMode: clamped === 5 ? true : false,
+      xrayFirewallMode: clamped === 5,
       cinemaCaption: mapped.caption,
       playMode: s.playMode === 'thirdPerson' || s.playMode === 'firstPerson' ? s.playMode : 'journey',
       cameraFocusOverride: null,
       activeQrScan: null,
+      inspector: s.isAutoPlaying || s.directorMode === 'cinema' ? null : s.inspector,
       lastScanBanner: banner ?? null,
     }));
   },
 
   toggleAutoPlay: () =>
+    set((s) => {
+      const next = !s.isAutoPlaying;
+      return {
+        isAutoPlaying: next,
+        introCompleted: true,
+        directorMode: next ? 'cinema' : s.directorMode,
+        playMode: next ? 'journey' : s.playMode,
+        inspector: next ? null : s.inspector,
+        showPresentationQR: next ? false : s.showPresentationQR,
+        showMilestoneAtlas: next ? false : s.showMilestoneAtlas,
+        showWorldGuide: next ? false : s.showWorldGuide,
+        directorState: next ? milestoneToDirectorState(s.activeMilestone).state : s.directorState,
+      };
+    }),
+
+  toggleTourSpeed: () =>
     set((s) => ({
-      introCompleted: true,
-      isAutoPlaying: !s.isAutoPlaying,
-      playMode: !s.isAutoPlaying ? 'journey' : s.playMode,
-      directorState: !s.isAutoPlaying ? milestoneToDirectorState(s.activeMilestone).state : s.directorState,
+      tourSpeed: s.tourSpeed === 1 ? 2 : s.tourSpeed === 2 ? 0.5 : 1,
     })),
 
-  toggleTourSpeed: () => set((s) => ({ tourSpeed: s.tourSpeed === 1 ? 2 : 1 })),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
 
   cycleChaosScenario: () => {
@@ -276,7 +307,9 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   selectLandmark: (kind, gateCode) =>
     set((s) => ({
       showPresentationQR: false,
-      inspector: buildInspectorTarget(kind, gateCode),
+      showMilestoneAtlas: false,
+      showWorldGuide: false,
+      inspector: s.isAutoPlaying ? null : buildInspectorTarget(kind, gateCode),
       returnBoost: kind === 'return_truck' ? s.returnBoost + 1 : s.returnBoost,
     })),
 
@@ -285,6 +318,8 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   togglePresentationQR: () =>
     set((s) => ({
       showPresentationQR: !s.showPresentationQR,
+      showMilestoneAtlas: false,
+      showWorldGuide: false,
       inspector: !s.showPresentationQR ? null : s.inspector,
     })),
 
@@ -301,10 +336,10 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     const station = resolveQrStation(stationOrGate);
     set((s) => ({
       playMode: 'thirdPerson',
-      isAutoPlaying: false,
       introCompleted: true,
       directorState: 'QR_GATE_CUTSCENE',
       showPresentationQR: false,
+      inspector: null,
       cameraFocusOverride: null,
       activeMilestone: station.milestoneIndex,
       activeQrScan: {
@@ -330,7 +365,8 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         [stationId]: Date.now(),
       },
       activeMilestone: station.milestoneIndex,
-      inspector: buildInspectorTarget(station.landmarkKind, gateCode),
+      // Auto-close / suppress Inspector Drawer during Cinema Auto-Play!
+      inspector: !s.isAutoPlaying && s.directorMode === 'explore' ? buildInspectorTarget(station.landmarkKind, gateCode) : null,
       returnBoost: gateCode === 'QR-10' ? s.returnBoost + 1 : s.returnBoost,
       reeferLaunchSeq: gateCode === 'QR-04' ? s.reeferLaunchSeq + 1 : s.reeferLaunchSeq,
       cinemaCaption: {
@@ -364,6 +400,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       playMode: directorMode === 'cinema' ? 'overview' : s.playMode,
       directorState: directorMode === 'cinema' ? 'OVERVIEW_SWEEP' : 'ZONE_IDLE',
       activeQrScan: directorMode === 'cinema' ? null : s.activeQrScan,
+      inspector: directorMode === 'cinema' ? null : s.inspector,
     })),
 
   setDirectorState: (directorState, caption) =>
@@ -393,11 +430,13 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       playMode: 'overview',
       activeQrScan: null,
       cameraFocusOverride: null,
+      inspector: null,
       isAutoPlaying: false,
       xrayFirewallMode: false,
+      lastScanBanner: null,
       cinemaCaption: {
         title: 'M²LABO BHARAT · ICHIGO® DIGITAL TWIN',
-        subtitle: 'Descending over the Sahyadri Cold-Chain Corridor · Igatpuri to Mumbai',
+        subtitle: 'Descending through Sahyadri Clouds · Igatpuri Farms to Mumbai Coast',
       },
     })),
 
@@ -411,13 +450,13 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         introCompleted: true,
         playMode: 'journey',
         activeMilestone: 5,
+        inspector: null,
         lastScanBanner: null,
         directorState: next ? 'REVERSE_FIREWALL_XRAY' : 'MIDC_CUTAWAY',
-        flowMode: next ? 'combined' : s.flowMode,
         cinemaCaption: next
           ? {
-              title: 'REVERSE FIREWALL X-RAY · ZERO-MIXING',
-              subtitle: 'AST-53 (-18.0°C Flow B Amber) strictly isolated from AST-28 (2.5°C Flow A Cyan)',
+              title: 'THERMAL X-RAY & REVERSE FIREWALL',
+              subtitle: '-18.0°C Annex Flow B (Amber) isolated from 2.5°C MIDC Flow A (Cyan)',
               gate: 'QR-10',
             }
           : null,
@@ -433,11 +472,12 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       activeMilestone: 2,
       activeQrScan: null,
       cameraFocusOverride: null,
+      inspector: null,
       xrayFirewallMode: false,
       lastScanBanner: null,
       cinemaCaption: {
-        title: 'KASARA GHAT CHASE-CAM · 5.0°C TRANSIT',
-        subtitle: 'Tracking AST-17 M2 Reefer down the Samruddhi Ghat Viaduct past Sahyadri Waterfall',
+        title: 'KASARA GHAT SCENIC CHASE-CAM · 5.0°C',
+        subtitle: 'Tracking AST-17 M2 Reefer down the full Ghat viaduct & Sahyadri gorge',
         gate: 'GPS-5°C',
       },
     }),
@@ -447,6 +487,28 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       reeferLaunchSeq: s.reeferLaunchSeq + 1,
       lastScanBanner: 'AST-17 Reefer Launched through Igatpuri QR-04 Boom Gate!',
     })),
+
+  setHoveredTooltip: (hoveredTooltip) => set({ hoveredTooltip }),
+
+  toggleMilestoneAtlas: (force) =>
+    set((s) => {
+      const next = typeof force === 'boolean' ? force : !s.showMilestoneAtlas;
+      return {
+        showMilestoneAtlas: next,
+        showWorldGuide: next ? false : s.showWorldGuide,
+        showPresentationQR: next ? false : s.showPresentationQR,
+      };
+    }),
+
+  toggleWorldGuide: (force) =>
+    set((s) => {
+      const next = typeof force === 'boolean' ? force : !s.showWorldGuide;
+      return {
+        showWorldGuide: next,
+        showMilestoneAtlas: next ? false : s.showMilestoneAtlas,
+        showPresentationQR: next ? false : s.showPresentationQR,
+      };
+    }),
 }));
 
 if (typeof window !== 'undefined') {

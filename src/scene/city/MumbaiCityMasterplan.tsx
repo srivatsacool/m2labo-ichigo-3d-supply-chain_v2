@@ -53,6 +53,7 @@ export const MumbaiCityMasterplan: React.FC<MumbaiCityMasterplanProps> = ({
   onSelectQrStation,
 }) => {
   const focusCameraAt = useWorldStore((s) => s.focusCameraAt);
+  const setHoveredTooltip = useWorldStore((s) => s.setHoveredTooltip);
 
   const materials = useMemo(() => {
     return {
@@ -105,14 +106,28 @@ export const MumbaiCityMasterplan: React.FC<MumbaiCityMasterplanProps> = ({
         </mesh>
 
         {/* Gateway of India Monument (AST-30) facing cleanly toward open plaza & camera */}
-        <VoxelModel
-          assetId="AST-30"
-          position={[75.5, 0.52, -13.5]}
-          rotation={[0, -0.35, 0]}
-          scale={0.8}
-          cursorPointer
-          onClick={handleFocusApolloBunder}
-        />
+        <group
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredTooltip({
+              title: 'Apollo Bunder & Gateway of India (AST-30)',
+              badge: 'MUMBAI HARBOR PRECINCT',
+              what: 'Iconic basalt-arch waterfront plaza terminating the Mumbai coastal corridor.',
+              happening: 'B2B Colaba & B2C Bandra deliveries converge alongside Marine Drive.',
+              why: 'Anchors the golden-hour coastal terminus with zero sea-level void.',
+            });
+          }}
+          onPointerOut={() => setHoveredTooltip(null)}
+        >
+          <VoxelModel
+            assetId="AST-30"
+            position={[75.5, 0.52, -13.5]}
+            rotation={[0, -0.35, 0]}
+            scale={0.8}
+            cursorPointer
+            onClick={handleFocusApolloBunder}
+          />
+        </group>
 
         {/* Central Sandstone Medallion Plinth with Stepped Planter in Forecourt */}
         <group position={[70.4, 0.52, -11.2]}>

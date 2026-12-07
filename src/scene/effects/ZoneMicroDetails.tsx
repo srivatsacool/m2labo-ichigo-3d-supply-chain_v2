@@ -105,13 +105,12 @@ export const ZoneMicroDetails: React.FC = () => {
     pList.push({ pos: [-26, 13.05, 4.5], scale: [0.36, 0.2, 0.24], rotY: 0.3, color: '#F59E0B' });
     pList.push({ pos: [35, 3.3, -1.8], scale: [0.35, 0.75, 0.22], rotY: 0.1, color: '#F8FAFC' });
 
-    // 4. Streetlamps across Igatpuri, MIDC, Connector Boulevard & Mumbai
+    // 4. Streetlamps across Igatpuri, MIDC, Connector Boulevard & Mumbai (clear of QR-04 & AST-28 cutaway!)
     lList.push(
       [-43, yIgt, 6.4],
-      [-31, yIgt, 6.2],
-      [11, yMidc, 7.6],
-      [21, yMidc, 7.6],
-      [31, yMidc, 7.6],
+      [-28.5, yIgt, -8.2],
+      [9.5, yMidc, 9.2],
+      [31.5, yMidc, 9.2],
       [37.5, 2.4, -2.6],
       [43.0, 1.3, -3.2],
       [48.5, yMum, -5.4],

@@ -26,6 +26,8 @@ import {
   LockOpen,
   SkipForward,
   Sparkle,
+  Question,
+  MapPin,
 } from '@phosphor-icons/react';
 import { WORLD_ZONES, type FlowViewMode } from '@/data/worldLayout';
 import { SSOT } from '@/data/ssot';
@@ -36,6 +38,8 @@ import {
   CHAOS_LABELS,
 } from '@/stores/useWorldStore';
 import { soundEngine } from '@/audio/SoundEngine';
+import { MilestoneAtlasDrawer } from './MilestoneAtlasDrawer';
+import { WorldGuideModal } from './WorldGuideModal';
 
 interface GlassHUDProps {
   roomCode: string;
@@ -82,6 +86,9 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
   const gateLockedMode = useWorldStore((s) => s.gateLockedMode);
   const xrayFirewallMode = useWorldStore((s) => s.xrayFirewallMode);
   const cinemaCaption = useWorldStore((s) => s.cinemaCaption);
+  const hoveredTooltip = useWorldStore((s) => s.hoveredTooltip);
+  const showMilestoneAtlas = useWorldStore((s) => s.showMilestoneAtlas);
+  const showWorldGuide = useWorldStore((s) => s.showWorldGuide);
 
   const setPlayMode = useWorldStore((s) => s.setPlayMode);
   const setFlowMode = useWorldStore((s) => s.setFlowMode);
@@ -103,6 +110,8 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
   const toggleGateLockedMode = useWorldStore((s) => s.toggleGateLockedMode);
   const toggleXrayFirewall = useWorldStore((s) => s.toggleXrayFirewall);
   const startChaseCam = useWorldStore((s) => s.startChaseCam);
+  const toggleMilestoneAtlas = useWorldStore((s) => s.toggleMilestoneAtlas);
+  const toggleWorldGuide = useWorldStore((s) => s.toggleWorldGuide);
 
   const currentZone = WORLD_ZONES[activeMilestone] ?? WORLD_ZONES[0];
   const scanUrl = typeof window !== 'undefined' ? `${window.location.origin}/?mode=scan&room=${roomCode}` : '';
@@ -264,6 +273,23 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
 
           <button
             type="button"
+            onClick={() => {
+              setShowTodMenu(false);
+              setShowDirectorDrawer(false);
+              setShowTelemetryDrawer(false);
+              toggleWorldGuide();
+            }}
+            className={`vision-glass-dark rounded-full w-9 h-9 flex items-center justify-center cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[#4ADE80] ${
+              showWorldGuide ? 'ring-2 ring-[#4ADE80] text-[#4ADE80]' : 'text-white/90 hover:bg-white/15'
+            }`}
+            title="World Guide & Shortcuts (?)"
+            aria-label="World Guide"
+          >
+            <Question size={16} weight="bold" />
+          </button>
+
+          <button
+            type="button"
             onClick={togglePresentationQR}
             className={`vision-glass-dark rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[#4ADE80] ${
               showPresentationQR ? 'ring-2 ring-[#4ADE80] text-[#4ADE80]' : 'text-white hover:bg-white/15'
@@ -349,7 +375,10 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
 
         {/* Landmark SSOT Inspector Drawer */}
         {!showPresentationQR && inspector && (
-          <div className="pointer-events-auto absolute right-0 top-1 w-[310px] max-w-[92vw] max-h-[62vh] overflow-y-auto vision-glass-drawer rounded-2xl p-3.5 flex flex-col gap-2.5">
+          <div
+            data-testid="inspector-drawer"
+            className="pointer-events-auto absolute right-0 top-1 w-[310px] max-w-[92vw] max-h-[62vh] overflow-y-auto vision-glass-drawer rounded-2xl p-3.5 flex flex-col gap-2.5"
+          >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="text-[10px] font-mono-num font-bold text-slate-700 uppercase">
@@ -617,6 +646,37 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
         )}
       </div>
 
+      {/* FLOATING SMART HELP TOOLTIP (Bottom-Right above scrubber, pointer-events-none) */}
+      {hoveredTooltip && !showMilestoneAtlas && !showWorldGuide && (
+        <div
+          data-testid="smart-help-tooltip"
+          className="pointer-events-none fixed right-4 bottom-20 z-30 w-[290px] max-w-[85vw] vision-glass-dark rounded-2xl p-3.5 shadow-2xl border border-[#4ADE80]/35"
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="font-display text-xs font-extrabold text-white leading-tight">
+              {hoveredTooltip.title}
+            </span>
+            <span className="text-[9.5px] font-mono-num font-bold uppercase px-2 py-0.5 rounded-full bg-[#4ADE80]/20 text-[#4ADE80] border border-[#4ADE80]/30 shrink-0">
+              {hoveredTooltip.badge}
+            </span>
+          </div>
+          <div className="space-y-1 text-[10.5px] leading-snug">
+            <p className="text-white/90">
+              <span className="font-bold text-sky-300">What: </span>
+              {hoveredTooltip.what}
+            </p>
+            <p className="text-white/85">
+              <span className="font-bold text-amber-300">Live: </span>
+              {hoveredTooltip.happening}
+            </p>
+            <p className="text-white/80">
+              <span className="font-bold text-[#4ADE80]">Why: </span>
+              {hoveredTooltip.why}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* LOWER-THIRD CINEMA CAPTION (Shown cleanly above scrubber during story acts) */}
       {cinemaCaption && isCutsceneLetterbox && (
         <div className="pointer-events-none self-center mb-1.5 px-4 max-w-xl text-center">
@@ -660,6 +720,22 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
           <button
             type="button"
             onClick={() => {
+              setShowDirectorDrawer(false);
+              setShowTelemetryDrawer(false);
+              toggleMilestoneAtlas();
+            }}
+            className={`vision-glass-dark rounded-full px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[#4ADE80] ${
+              showMilestoneAtlas ? 'ring-1 ring-[#4ADE80] text-[#4ADE80]' : 'text-white/90 hover:bg-white/15'
+            }`}
+            aria-label="Open Milestone Atlas"
+          >
+            <MapPin size={13} weight="bold" />
+            Milestones
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setShowDirectorDrawer((v) => !v);
               setShowTelemetryDrawer(false);
             }}
@@ -673,7 +749,7 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
         </div>
 
         {/* BOTTOM-CENTER: Sleek Cinema Timeline Scrubber */}
-        <div className="pointer-events-auto vision-glass-dark rounded-full px-3 py-1.5 flex items-center gap-3 mx-auto lg:mx-0">
+        <div className="pointer-events-auto vision-glass-dark rounded-full px-3 py-1.5 flex items-center gap-2.5 mx-auto lg:mx-0">
           <button
             type="button"
             onClick={toggleAutoPlay}
@@ -684,6 +760,18 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
             aria-label={isAutoPlaying ? 'Pause tour' : 'Play tour'}
           >
             {isAutoPlaying ? <Pause size={13} weight="fill" /> : <Play size={13} weight="fill" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              toggleTourSpeed();
+            }}
+            className="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10.5px] font-mono-num font-bold text-white cursor-pointer transition focus-visible:outline-2 focus-visible:outline-[#4ADE80]"
+            title="Cycle Tour Speed (1× → 2× → 0.5×)"
+            aria-label="Tour Speed"
+          >
+            {tourSpeed}×
           </button>
 
           <div className="relative flex items-center gap-2 sm:gap-3.5 px-1">
@@ -737,6 +825,10 @@ export const GlassHUD: React.FC<GlassHUDProps> = ({ roomCode, onSimulateScanAdva
           </button>
         </div>
       </div>
+
+      {/* Modals & Drawers */}
+      <MilestoneAtlasDrawer />
+      <WorldGuideModal />
     </div>
   );
 };

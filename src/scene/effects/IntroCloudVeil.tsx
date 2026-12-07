@@ -3,23 +3,25 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useWorldStore } from '@/stores/useWorldStore';
 
-interface CloudPuffSeed {
-  ox: number;
-  oy: number;
-  oz: number;
+interface CloudSubPuff {
+  clusterAng: number;
+  baseRadius: number;
+  baseY: number;
+  offsetX: number;
+  offsetY: number;
+  offsetZ: number;
   sx: number;
   sy: number;
   sz: number;
-  dirX: number;
-  dirZ: number;
   speed: number;
+  isTop: boolean;
 }
 
 /**
- * Volumetric Painted-Voxel Intro Cloud Veil:
- * Renders 28 layered voxel cloud clusters around y = 44..64 that radially part & dissolve
- * during the 3.6s INTRO_CLOUDS descent, then disables itself cleanly (0 draw cost).
- * Strictly zero setState and zero per-frame allocations inside useFrame.
+ * Fluffy Multi-Puff Voxel Cumulus Intro Cloud Bank (16 sculpted cumulus clusters = 80 sub-puffs):
+ * - Replaces single blocky translucent boxes with layered organic voxel cumulus silhouettes
+ * - Maintains a clean central valley aperture (ring >= 13.5m) & fades completely before y = 48 (zero lens clip!)
+ * - Strictly zero setState and zero allocations inside useFrame.
  */
 export const IntroCloudVeil: React.FC = () => {
   const groupRef = useRef<THREE.Group | null>(null);
@@ -29,23 +31,35 @@ export const IntroCloudVeil: React.FC = () => {
   const lastSeqRef = useRef(0);
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const puffs = useMemo<CloudPuffSeed[]>(() => {
-    const out: CloudPuffSeed[] = [];
-    for (let i = 0; i < 28; i++) {
-      const ang = (i / 28) * Math.PI * 2 + (i % 3) * 0.25;
-      // Leave an open central valley window so the terraced landscape is visible peeking through the parting clouds
-      const ring = 12.5 + (i % 4) * 5.8;
-      out.push({
-        ox: 8 + Math.cos(ang) * ring,
-        oy: 42 + (i % 5) * 3.0,
-        oz: 16 + Math.sin(ang) * ring * 0.82,
-        sx: 8.0 + (i % 4) * 2.4,
-        sy: 2.6 + (i % 3) * 0.9,
-        sz: 6.6 + ((i * 3) % 4) * 2.0,
-        dirX: Math.cos(ang),
-        dirZ: Math.sin(ang),
-        speed: 14 + (i % 5) * 3.2,
-      });
+  const puffs = useMemo<CloudSubPuff[]>(() => {
+    const out: CloudSubPuff[] = [];
+    const subOffsets: Array<[number, number, number, number, number, number, boolean]> = [
+      [0, 0.7, 0, 4.2, 2.2, 3.8, true],
+      [-2.1, -0.1, 0.6, 3.4, 1.8, 3.2, false],
+      [2.2, 0.0, -0.5, 3.3, 1.9, 3.1, false],
+      [0.4, 1.5, -0.4, 2.5, 1.6, 2.4, true],
+      [-0.6, -0.4, -1.6, 2.9, 1.5, 2.7, false],
+    ];
+    for (let c = 0; c < 16; c++) {
+      const ang = (c / 16) * Math.PI * 2 + (c % 2) * 0.18;
+      const ring = 14.0 + (c % 4) * 5.2;
+      const baseY = 43 + (c % 4) * 2.6;
+      const spd = 16 + (c % 5) * 3.4;
+      for (const [ox, oy, oz, sx, sy, sz, isTop] of subOffsets) {
+        out.push({
+          clusterAng: ang,
+          baseRadius: ring,
+          baseY,
+          offsetX: ox,
+          offsetY: oy,
+          offsetZ: oz,
+          sx,
+          sy,
+          sz,
+          speed: spd,
+          isTop,
+        });
+      }
     }
     return out;
   }, []);
@@ -73,17 +87,26 @@ export const IntroCloudVeil: React.FC = () => {
     elapsedRef.current += dt;
     const t = THREE.MathUtils.clamp(elapsedRef.current / 3.6, 0, 1);
     const partEase = t * t * (3 - 2 * t);
-    const fade = 1 - THREE.MathUtils.smoothstep(t, 0.45, 1.0);
+    // Dissolve smoothly to 0 by t = 0.72 so camera never clips any puff on descent
+    const fade = 1 - THREE.MathUtils.smoothstep(t, 0.32, 0.72);
+    if (fade <= 0.01) {
+      grp.visible = false;
+      return;
+    }
 
-    mat.opacity = 0.88 * fade;
+    mat.opacity = 0.92 * fade;
 
     for (let i = 0; i < puffs.length; i++) {
       const p = puffs[i];
-      const push = partEase * p.speed;
-      dummy.position.set(p.ox + p.dirX * push, p.oy + partEase * 3.5, p.oz + p.dirZ * push);
-      const shrink = THREE.MathUtils.lerp(1.0, 0.45, fade < 0.2 ? 1 - fade * 5 : 0);
-      dummy.scale.set(p.sx * shrink, p.sy * shrink, p.sz * shrink);
-      dummy.rotation.set(0, partEase * 0.12 * (i % 2 === 0 ? 1 : -1), 0);
+      const rad = p.baseRadius + partEase * p.speed;
+      const cx = 8 + Math.cos(p.clusterAng) * rad + p.offsetX;
+      const cz = 14 + Math.sin(p.clusterAng) * rad * 0.78 + p.offsetZ;
+      const cy = p.baseY + p.offsetY + partEase * 4.5;
+      const scaleFade = 0.65 + fade * 0.35;
+
+      dummy.position.set(cx, cy, cz);
+      dummy.scale.set(p.sx * scaleFade, p.sy * scaleFade, p.sz * scaleFade);
+      dummy.rotation.set(0, p.clusterAng * 0.5, 0);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
@@ -91,17 +114,17 @@ export const IntroCloudVeil: React.FC = () => {
   });
 
   return (
-    <group ref={groupRef} name="intro-cloud-veil">
+    <group ref={groupRef} name="intro-fluffy-cloud-veil">
       <instancedMesh ref={meshRef} args={[undefined, undefined, puffs.length]} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
           ref={matRef}
-          color="#F8FBFF"
-          emissive="#E2EFFA"
-          emissiveIntensity={0.28}
+          color="#FFFFFF"
+          emissive="#DCEAF8"
+          emissiveIntensity={0.32}
           transparent
-          opacity={0.88}
-          roughness={0.95}
+          opacity={0.92}
+          roughness={0.96}
           depthWrite={false}
         />
       </instancedMesh>

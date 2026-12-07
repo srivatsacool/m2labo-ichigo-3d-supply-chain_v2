@@ -166,16 +166,16 @@ export const CameraAndPlayerRig: React.FC = () => {
     }
 
     if (zone.index === 3 && !xrayFirewallMode) {
-      // Front-open dollhouse cutaway framing AST-28 unobstructed
-      basePos.current.set(21.0, 12.2, 15.2);
-      baseTarget.current.set(21.0, 4.6, -3.2);
+      // Elevated front-open dollhouse view framing AST-28 conveyors, racks & sorting clear of foreground rail
+      basePos.current.set(21.0, 14.8, 12.6);
+      baseTarget.current.set(21.0, 4.3, -3.4);
       return;
     }
 
     if (zone.index === 5 || xrayFirewallMode || directorState === 'REVERSE_FIREWALL_XRAY') {
-      // Elevated 3/4 view showing relocated AST-53 West wing + Reverse Firewall Barrier + AST-28 East Hub
-      basePos.current.set(14.2, 14.2, 16.5);
-      baseTarget.current.set(14.2, 3.8, -1.8);
+      // Elevated 3/4 view showing recessed AST-53 West wing + Reverse Firewall Barrier + AST-28 East Hub
+      basePos.current.set(14.2, 15.2, 16.0);
+      baseTarget.current.set(14.2, 3.8, -2.4);
       return;
     }
 
