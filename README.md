@@ -4,6 +4,19 @@
 > **100% Hosted on Cloudflare:** `https://m2labo.buildsrivatsa.qzz.io` & `https://ichigo.buildsrivatsa.qzz.io` (Worker: `m2labo-ichigo`, Zone: `buildsrivatsa.qzz.io`)
 > **Connected Master Operations HQ:** [M2Labo/01_START_HERE/DASHBOARD.md](file:///D:/Brain/03_Projects/M2Labo/01_START_HERE/DASHBOARD.md)
 
+![M²Labo Bharat 3D Voxel Digital Twin — Golden Morning Overview](docs/screenshots/01-overview-morning.jpg)
+
+---
+
+## Visual Showcase
+
+| | |
+|---|---|
+| **Zone 01 — Igatpuri Hydroponic Farm (Outside Custody Fence)**<br>![Zone 01 — Igatpuri Farm](docs/screenshots/02-zone01-igatpuri-farm.jpg) | **Zone 02 — Farm Handover, Pre-Cool (`<= 4.5°C`) & `QR-04` FASTag Gate**<br>![Zone 02 — Pre-Cool & QR-04](docs/screenshots/03-zone02-precool-qr04.jpg) |
+| **Zone 03 — Kasara Ghat Corridor, Stepped Voxel Forest & Sahyadri Waterfall**<br>![Zone 03 — Kasara Waterfall](docs/screenshots/04-zone03-kasara-waterfall.jpg) | **Zone 04 — Unobstructed Andheri MIDC Cold Hub Cutaway (`2.5°C`)**<br>![Zone 04 — MIDC Hub](docs/screenshots/05-zone04-midc-unobstructed.jpg) |
+| **Zone 05 — Mumbai Coastal City (`AST-30` Apollo Bunder, B2B Colaba & B2C Bandra)**<br>![Zone 05 — Mumbai B2B & B2C](docs/screenshots/06-zone05-mumbai-b2b-b2c.jpg) | **Zone 06 — `AST-53` Frozen Annex (`<= -18.0°C`) & Dual Reverse Firewall (`Flow A / B`)**<br>![Zone 06 — Annex & Firewall](docs/screenshots/07-zone06-annex-firewall.jpg) |
+| **3rd-Person Avatar Walking to Scan `QR-04` (Clutter-Free HUD)**<br>![3rd-Person QR-04 Phone Scan](docs/screenshots/08-qr04-phone-scan-3p.jpg) | **Mumbai Sunset Mood & `1280×720` VisionOS Glassmorphism HUD**<br>![Golden Sunset Overview](docs/screenshots/09-overview-sunset.jpg) |
+
 ---
 
 ## What This Product Is (3 Unified Tabs, 1 Shared Data Model)
@@ -52,4 +65,3 @@ Generated artifacts:
 - `assets-pipeline/voxel-batch1/` — Extracted Dec 5 procedural voxel packaging & spring-physics starter kit.
 - `assets-pipeline/artcraft/` — Inventory & CLI usage guide for installed ArtCraft 2D/UI/video tools.
 - `_legacy/` — Preserved read-only v2 low-poly app, v3 voxel prototype, and earlier design briefs ([_legacy/README.md](file:///D:/Brain/03_Projects/M2Labo_Digital_Twin/_legacy/README.md)).
-# m2labo-ichigo-3d-supply-chain_v2
