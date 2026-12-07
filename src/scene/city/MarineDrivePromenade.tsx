@@ -4,10 +4,10 @@ import { VoxelModel } from '@/scene/core/VoxelModel';
 import { getPbrMaterial, SHARED_MATS } from '@/scene/core/MaterialRegistry';
 import { TIER_Y } from '@/data/worldLayout';
 
-const PALM_Z_POSITIONS = [-20, -10, 0, 10, 20] as const;
-const BENCH_Z_POSITIONS = [-16, -12, -5, 5, 12, 16] as const;
-const COPING_PIER_Z_POSITIONS = [-24, -16, -8, 0, 8, 16, 24] as const;
-const TETRAPOD_COUNT = 44;
+const PALM_Z_POSITIONS = [-20, -10, 0, 10, 20, 28] as const;
+const BENCH_Z_POSITIONS = [-16, -12, -5, 5, 12, 16, 23] as const;
+const COPING_PIER_Z_POSITIONS = [-24, -16, -8, 0, 8, 16, 24, 31] as const;
+const TETRAPOD_COUNT = 52;
 
 interface TetrapodPose {
   x: number;
@@ -123,9 +123,10 @@ export const MarineDrivePromenade: React.FC = () => {
     const list: TetrapodPose[] = [];
     for (let i = 0; i < TETRAPOD_COUNT; i++) {
       const t = i / (TETRAPOD_COUNT - 1);
-      const z = THREE.MathUtils.lerp(-24.2, 24.2, t) + Math.sin(i * 2.1) * 0.22;
+      const z = THREE.MathUtils.lerp(-24.2, 32.5, t) + Math.sin(i * 2.1) * 0.22;
+      const seCurvePull = z > 24 ? (z - 24) * 0.14 : 0;
       const row = i % 2;
-      const x = (row === 0 ? 82.85 : 83.62) + Math.cos(i * 1.7) * 0.24;
+      const x = (row === 0 ? 82.85 : 83.62) - seCurvePull + Math.cos(i * 1.7) * 0.24;
       const y = (row === 0 ? 0.28 : 0.18) + (Math.sin(i * 3.1) * 0.5 + 0.5) * 0.1;
       list.push({
         x,
@@ -164,18 +165,21 @@ export const MarineDrivePromenade: React.FC = () => {
 
   return (
     <group name="marine-drive-promenade">
-      {/* Lower wet coastal basalt sea-wall base (x = 80.5..82.8, y = 0.0..0.56, z = -26..+26) */}
-      <mesh position={[81.65, 0.24, 0]} material={materials.wetBasalt} castShadow receiveShadow>
-        <boxGeometry args={[2.3, 0.64, 52]} />
+      {/* Lower wet coastal basalt sea-wall base + curved SE breakwater turn (z = -26..+33) */}
+      <mesh position={[81.65, 0.24, 2.5]} material={materials.wetBasalt} castShadow receiveShadow>
+        <boxGeometry args={[2.3, 0.64, 57]} />
       </mesh>
-      {/* Stepped tidal splash ledge along outer face */}
-      <mesh position={[82.45, 0.08, 0]} material={materials.wetBasalt} receiveShadow>
-        <boxGeometry args={[0.9, 0.36, 52]} />
+      <mesh position={[82.45, 0.08, 2.5]} material={materials.wetBasalt} receiveShadow>
+        <boxGeometry args={[0.9, 0.36, 57]} />
       </mesh>
 
       {/* Upper sandstone coping parapet along sea-wall crest (y = 0.56..0.68) */}
-      <mesh position={[81.65, 0.62, 0]} material={materials.sandstoneCoping} castShadow receiveShadow>
-        <boxGeometry args={[1.05, 0.12, 52]} />
+      <mesh position={[81.65, 0.62, 2.5]} material={materials.sandstoneCoping} castShadow receiveShadow>
+        <boxGeometry args={[1.05, 0.12, 57]} />
+      </mesh>
+      {/* SE curved promenade return seawall arm */}
+      <mesh position={[78.5, 0.34, 31.8]} rotation={[0, 0.42, 0]} material={materials.wetBasalt} castShadow receiveShadow>
+        <boxGeometry args={[7.8, 0.68, 2.4]} />
       </mesh>
 
       {/* Coping pier caps spaced rhythmically along the parapet */}
@@ -191,14 +195,14 @@ export const MarineDrivePromenade: React.FC = () => {
         </mesh>
       ))}
 
-      {/* Interlocking stone paver promenade walkway (x = 77.8..81.2, top y = 0.56) */}
-      <mesh position={[79.5, 0.44, 0]} material={materials.paverWalkway} receiveShadow>
-        <boxGeometry args={[3.4, 0.24, 52]} />
+      {/* Interlocking stone paver promenade walkway (x = 77.8..81.2, z = -26..+32) */}
+      <mesh position={[79.5, 0.44, 2.5]} material={materials.paverWalkway} receiveShadow>
+        <boxGeometry args={[3.4, 0.24, 57]} />
       </mesh>
 
       {/* West curb edging separating promenade from city road/plaza */}
-      <mesh position={[77.82, 0.57, 0]} material={SHARED_MATS.concreteCurb} receiveShadow>
-        <boxGeometry args={[0.18, 0.06, 52]} />
+      <mesh position={[77.82, 0.57, 2.5]} material={SHARED_MATS.concreteCurb} receiveShadow>
+        <boxGeometry args={[0.18, 0.06, 57]} />
       </mesh>
 
       {/* 44 Instanced 4-Legged Concrete Tetrapods in the Arabian Sea Splash Zone */}

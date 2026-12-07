@@ -8,6 +8,21 @@ import { resolveQrStation } from '@/data/qrStations';
 import { useWorldStore } from '@/stores/useWorldStore';
 import { soundEngine } from '@/audio/SoundEngine';
 
+function resolveWorldQrStation(stationOrGate: string) {
+  const station = resolveQrStation(stationOrGate);
+  if (station.gateCode === 'QR-10' || station.id === 'QR-10') {
+    return {
+      ...station,
+      pedestalPos: [6.2, 3.08, 3.6] as [number, number, number],
+      standPos: [6.2, 3.08, 5.1] as [number, number, number],
+      approachStartPos: [10.0, 3.08, 6.2] as [number, number, number],
+      faceYaw: Math.PI,
+      camOffset: [-3.2, 2.3, 4.4] as [number, number, number],
+    };
+  }
+  return station;
+}
+
 function playScanConfirmTone() {
   soundEngine.playQrChime();
   if (typeof window === 'undefined') return;
@@ -146,7 +161,7 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
   useEffect(() => {
     if (!activeQrScan || activeQrScan.seq === lastSeq.current) return;
     lastSeq.current = activeQrScan.seq;
-    const station = resolveQrStation(activeQrScan.stationId);
+    const station = resolveWorldQrStation(activeQrScan.stationId);
 
     // If far from target station (> 18m), start gracefully along the clear approach sidewalk (~6m away)
     const dist = Math.hypot(
@@ -260,10 +275,17 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
         window.setTimeout(() => setBadgeInfo(null), 2600);
       }
 
-      if (st.timer >= 2.35) {
+      if (st.timer >= 3.1) {
+        const scannedGate = st.station.gateCode;
         st.phase = 'idle';
         st.station = null;
         scanCameraOverrideRef.current.active = false;
+        const storeState = useWorldStore.getState();
+        if (scannedGate === 'QR-04' && storeState.directorMode === 'cinema') {
+          storeState.startChaseCam();
+        } else if (storeState.directorState === 'QR_GATE_CUTSCENE') {
+          storeState.setDirectorState('ZONE_IDLE');
+        }
       }
     } else {
       // Manual WASD / Arrow movement
@@ -349,17 +371,17 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
       rightShinRef.current.rotation.x = isWalking ? Math.max(0, Math.sin(p)) * 0.92 : 0;
     }
 
-    // Arms + AST-76 Smartphone Pull-Out + Holographic Scan Beam + Head Nod
+    // Arms + AST-76 Smartphone Pull-Out + Holographic Scan Beam + Head Nod + Overhead Wave All-Clear
     if (st.phase === 'scanning') {
       const scanT = st.timer;
-      // 0..0.45s raise phone | 0.45..1.65s scan | 1.65..2.35s nod & lower
+      // 0..0.45s raise phone | 0.45..1.65s laser scan | 1.55..2.65s wave all-clear | 2.65..3.10s lower
       let raise = 0;
       if (scanT < 0.45) {
         raise = scanT / 0.45;
-      } else if (scanT < 1.7) {
+      } else if (scanT < 2.2) {
         raise = 1;
       } else {
-        raise = Math.max(0, 1 - (scanT - 1.7) / 0.65);
+        raise = Math.max(0, 1 - (scanT - 2.2) / 0.75);
       }
       const smoothRaise = raise < 0.5
         ? 4 * raise * raise * raise
@@ -370,12 +392,23 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
         rightUpperArmRef.current.rotation.z = THREE.MathUtils.lerp(-0.08, 0.2, smoothRaise);
         rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(-0.15, -0.88, smoothRaise);
       }
+
+      // Left arm: assists during scan, then rises overhead for an unmistakable All-Clear Hand Wave!
       if (leftUpperArmRef.current && leftForearmRef.current) {
-        leftUpperArmRef.current.rotation.x = THREE.MathUtils.lerp(0.08, -0.55, smoothRaise);
-        leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(-0.1, -0.75, smoothRaise);
+        if (scanT >= 1.55 && scanT <= 2.75) {
+          const wBlend = Math.min(1, (scanT - 1.55) / 0.25) * (scanT > 2.45 ? Math.max(0, (2.75 - scanT) / 0.3) : 1);
+          const waveOsc = Math.sin((scanT - 1.55) * 14) * 0.28;
+          leftUpperArmRef.current.rotation.x = THREE.MathUtils.lerp(-0.55, -2.42, wBlend);
+          leftUpperArmRef.current.rotation.z = THREE.MathUtils.lerp(0.06, 0.36 + waveOsc, wBlend);
+          leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(-0.75, -0.32, wBlend);
+        } else {
+          leftUpperArmRef.current.rotation.x = THREE.MathUtils.lerp(0.08, -0.55, smoothRaise);
+          leftUpperArmRef.current.rotation.z = 0.06;
+          leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(-0.1, -0.75, smoothRaise);
+        }
       }
       if (phoneGroupRef.current) {
-        phoneGroupRef.current.visible = scanT > 0.14 && scanT < 2.2;
+        phoneGroupRef.current.visible = scanT > 0.14 && scanT < 2.65;
       }
       const beamActive = scanT >= 0.45 && scanT <= 1.65;
       if (scanBeamRef.current) {
@@ -388,7 +421,6 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
         phoneScreenMatRef.current.emissiveIntensity = st.confirmed ? 3.2 : 1.5;
       }
       if (headRef.current) {
-        // Look down slightly at screen, then crisp satisfied nod at 1.6..2.0s!
         const nod = scanT >= 1.55 && scanT <= 2.0 ? Math.sin(((scanT - 1.55) / 0.45) * Math.PI * 2) * 0.24 : 0;
         headRef.current.rotation.x = 0.18 * smoothRaise + nod;
         headRef.current.rotation.y = -0.1 * smoothRaise;

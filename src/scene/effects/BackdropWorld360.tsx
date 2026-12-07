@@ -3,77 +3,133 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { VoxelModel } from '@/scene/core/VoxelModel';
 
+function buildCurvedViaductDeck(curve: THREE.CatmullRomCurve3, halfW: number, height: number, segs = 48): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const topY = height * 0.5;
+  const botY = -height * 0.5;
+
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const p = curve.getPointAt(u);
+    const tan = curve.getTangentAt(u).normalize();
+    const rx = -tan.z;
+    const rz = tan.x;
+    positions.push(
+      p.x - rx * halfW, p.y + topY, p.z - rz * halfW,
+      p.x + rx * halfW, p.y + topY, p.z + rz * halfW,
+      p.x - rx * halfW, p.y + botY, p.z - rz * halfW,
+      p.x + rx * halfW, p.y + botY, p.z + rz * halfW
+    );
+    normals.push(0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0);
+    if (i < segs) {
+      const a = i * 4;
+      const b = a + 4;
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
+      indices.push(a + 2, b + 2, a + 3, a + 3, b + 2, b + 3);
+      indices.push(a, b, a + 2, a + 2, b, b + 2);
+      indices.push(a + 1, a + 3, b + 1, a + 3, b + 3, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const _metroPos = new THREE.Vector3();
+const _metroTan = new THREE.Vector3();
+
 /**
- * Animated 3-Car Elevated Mumbai Metro Train (AST-71) gliding along elevated viaduct with
- * smooth station deceleration + 2.5s MIDC/Bandra station dwell stops.
- * Strictly zero setState inside useFrame.
+ * Animated 3-Car Elevated Mumbai Metro Train (AST-71) gliding along a gently curved
+ * elevated viaduct across the northern hills with 2.5s station dwells.
  */
 const ElevatedMumbaiMetro: React.FC = () => {
   const trainRef = useRef<THREE.Group | null>(null);
   const timer = useRef(0);
 
+  const curve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3(
+        [
+          new THREE.Vector3(-12, 8.4, -22.5),
+          new THREE.Vector3(6, 8.4, -24.2),
+          new THREE.Vector3(24, 8.4, -22.2),
+          new THREE.Vector3(44, 8.4, -23.4),
+          new THREE.Vector3(64, 8.4, -28.0),
+        ],
+        false,
+        'catmullrom',
+        0.45
+      ),
+    []
+  );
+
+  const deckGeo = useMemo(() => buildCurvedViaductDeck(curve, 1.9, 0.85, 52), [curve]);
+  const piers = useMemo(
+    () =>
+      [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].map((u) => {
+        const p = curve.getPointAt(u);
+        const tan = curve.getTangentAt(u).normalize();
+        return { p, yaw: Math.atan2(tan.x, tan.z) };
+      }),
+    [curve]
+  );
+  const stationPose = useMemo(() => {
+    const p = curve.getPointAt(0.42);
+    const tan = curve.getTangentAt(0.42).normalize();
+    return { p, yaw: Math.atan2(tan.x, tan.z) };
+  }, [curve]);
+
+  useEffect(() => () => deckGeo.dispose(), [deckGeo]);
+
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    // 22s round-trip cycle with explicit 2.5s dwell at West Station (-1), MIDC Station (18), East Station (50)
     timer.current = (timer.current + dt) % 22.0;
     const t = timer.current;
 
-    let x = 18;
-    let dir = 0;
+    let u = 0.42;
+    let rev = false;
 
     if (t < 2.5) {
-      x = -1;
-      dir = 0;
+      u = 0.1;
     } else if (t < 6.0) {
       const p = (t - 2.5) / 3.5;
-      const ease = p * p * (3 - 2 * p);
-      x = THREE.MathUtils.lerp(-1, 18, ease);
-      dir = 0;
+      u = THREE.MathUtils.lerp(0.1, 0.42, p * p * (3 - 2 * p));
     } else if (t < 8.5) {
-      x = 18;
-      dir = 0;
+      u = 0.42;
     } else if (t < 12.5) {
       const p = (t - 8.5) / 4.0;
-      const ease = p * p * (3 - 2 * p);
-      x = THREE.MathUtils.lerp(18, 50, ease);
-      dir = 0;
+      u = THREE.MathUtils.lerp(0.42, 0.88, p * p * (3 - 2 * p));
     } else if (t < 15.0) {
-      x = 50;
-      dir = Math.PI;
-    } else if (t < 22.0) {
+      u = 0.88;
+      rev = true;
+    } else {
       const p = (t - 15.0) / 7.0;
-      const ease = p * p * (3 - 2 * p);
-      x = THREE.MathUtils.lerp(50, -1, ease);
-      dir = Math.PI;
+      u = THREE.MathUtils.lerp(0.88, 0.1, p * p * (3 - 2 * p));
+      rev = true;
     }
 
     if (trainRef.current) {
-      trainRef.current.position.x = x;
-      trainRef.current.rotation.y = dir;
+      curve.getPointAt(u, _metroPos);
+      curve.getTangentAt(u, _metroTan).normalize();
+      if (rev) _metroTan.negate();
+      trainRef.current.position.set(_metroPos.x, _metroPos.y + 0.45, _metroPos.z);
+      trainRef.current.rotation.y = Math.atan2(_metroTan.x, _metroTan.z) - Math.PI / 2;
     }
   });
 
-  const pierXs = [-6, 4, 14, 24, 34, 44, 54];
-
   return (
-    <group name="mumbai-elevated-metro-corridor" position={[0, 0, -23.5]}>
-      {/* Continuous Concrete Metro Viaduct Box-Girder Deck (y = 8.4m) */}
-      <mesh position={[24, 8.4, 0]} castShadow receiveShadow>
-        <boxGeometry args={[76, 0.85, 3.8]} />
+    <group name="mumbai-elevated-metro-corridor">
+      <mesh geometry={deckGeo} castShadow receiveShadow>
         <meshStandardMaterial color="#CBD5E1" roughness={0.82} />
       </mesh>
-      {/* Safety parapet rails */}
-      <mesh position={[24, 9.05, 1.75]}>
-        <boxGeometry args={[76, 0.45, 0.24]} />
-        <meshStandardMaterial color="#94A3B8" roughness={0.75} />
-      </mesh>
-      <mesh position={[24, 9.05, -1.75]}>
-        <boxGeometry args={[76, 0.45, 0.24]} />
-        <meshStandardMaterial color="#94A3B8" roughness={0.75} />
-      </mesh>
 
-      {/* MIDC Metro Station Canopy Platform (x = 18) */}
-      <group position={[18, 8.85, 0]}>
+      {/* MIDC Metro Station Canopy Platform */}
+      <group position={[stationPose.p.x, stationPose.p.y + 0.45, stationPose.p.z]} rotation={[0, stationPose.yaw - Math.PI / 2, 0]}>
         <mesh position={[0, 1.5, -2.1]} castShadow>
           <boxGeometry args={[14, 0.32, 2.8]} />
           <meshStandardMaterial color="#38BDF8" roughness={0.45} />
@@ -88,9 +144,9 @@ const ElevatedMumbaiMetro: React.FC = () => {
         </mesh>
       </group>
 
-      {/* Support Piers */}
-      {pierXs.map((px, i) => (
-        <group key={i} position={[px, 0, 0]}>
+      {/* Curved Viaduct Support Piers */}
+      {piers.map((pier, i) => (
+        <group key={i} position={[pier.p.x, 0, pier.p.z]} rotation={[0, pier.yaw - Math.PI / 2, 0]}>
           <mesh position={[0, 4.2, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.35, 8.4, 1.55]} />
             <meshStandardMaterial color="#94A3B8" roughness={0.85} />
@@ -103,7 +159,7 @@ const ElevatedMumbaiMetro: React.FC = () => {
       ))}
 
       {/* 3-Car Sleek Animated AST-71 Mumbai Metro Train */}
-      <group ref={trainRef} position={[22, 8.85, 0]}>
+      <group ref={trainRef} position={[22, 8.85, -22.2]}>
         <VoxelModel assetId="AST-71" position={[-6.5, 0, 0]} scale={1.0} />
         <VoxelModel assetId="AST-71" position={[0, 0, 0]} scale={1.0} />
         <VoxelModel assetId="AST-71" position={[6.5, 0, 0]} scale={1.0} />

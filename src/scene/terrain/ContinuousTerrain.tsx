@@ -197,10 +197,17 @@ const ChamferedTerracedTerrain: React.FC = () => {
         const isMidc = x >= 6 && x <= 35 && z >= -16 && z <= 20;
         const isMumbai = x >= 46 && x <= 81.5 && z >= -26 && z <= 26;
 
-        // Carve natural recessed gorge around Sahyadri Waterfall (-14.5, -19.5) and creek bed
+        // Carve natural recessed gorge around Sahyadri Waterfall (-14.5, -19.5) and southern winding river valley
+        const creekCenterX = -14.2 + Math.max(0, z + 15) * 0.065;
         const inWaterfallBasin = Math.abs(x - -14.5) < 5.5 && z >= -22.5 && z <= -12.0;
+        const inSouthRiverGorge = z > -12.0 && z <= 36.0 && Math.abs(x - creekCenterX) < 3.4;
         if (inWaterfallBasin) {
           h = Math.min(h, 3.05);
+        } else if (inSouthRiverGorge) {
+          h = Math.min(h, Math.max(1.8, 3.05 - Math.max(0, z - 6) * 0.045));
+        } else if (x < 6 && z >= 12) {
+          // Sculpted SW valley terrace contours replacing flat checkerboard voids
+          h = Math.max(2.5, h + Math.sin(x * 0.14) * 1.1 + Math.max(0, z - 16) * 0.12);
         }
 
         // Carve roadbed cleanly BELOW the unified master corridor ribbon
@@ -246,9 +253,9 @@ const ChamferedTerracedTerrain: React.FC = () => {
 
   useEffect(() => {
     const dummy = new THREE.Object3D();
-    const cMeadowDeep = new THREE.Color('#478621');
-    const cMeadowMid = new THREE.Color('#5A9A2A');
-    const cMeadowWarm = new THREE.Color('#77AD36');
+    const cMeadowDeep = new THREE.Color('#4B7B2B');
+    const cMeadowMid = new THREE.Color('#5C8D32');
+    const cMeadowWarm = new THREE.Color('#749C3E');
     const cShoulderEarth = new THREE.Color('#7B715C');
     const cRockTop = new THREE.Color('#7C7462');
     const cMidcAsphalt = new THREE.Color('#3B424A');
@@ -374,7 +381,7 @@ const DenseVoxelForest: React.FC = () => {
       if (x > 68) return; // Arabian Sea
       if (x >= -64 && x <= -25 && z >= -12 && z <= 10) return; // Igatpuri Farm, Pre-Cool & QR-04 Gate
       if (x >= -36 && x <= 8 && Math.abs(z - -2.0) < 7.4) return; // Highway corridor
-      if (x >= -21 && x <= -8 && z >= -26 && z <= 12) return; // Waterfall gorge & creek
+      if (x >= -21 && x <= -8 && z >= -26 && z <= 34) return; // Waterfall gorge & extended southern creek
       if (x >= 2 && x <= 64 && z <= -18 && z >= -48) return; // Keep MIDC industrial & Metro backdrop clear
 
       const y = sampleTerrainHeight(x, z);
@@ -524,8 +531,8 @@ export const ContinuousTerrain: React.FC = () => {
         [10, 3.0, -11.5, 1.15],
         [22, 3.0, -11.5, 1.15],
         [33, 3.0, -11.5, 1.15],
-        [10, 3.0, 17.5, 1.15],
-        [32, 3.0, 17.5, 1.15],
+        [12, 3.0, 14.5, 1.15],
+        [26, 3.0, 14.5, 1.15],
       ].map(([x, y, z, s], i) => (
         <VoxelModel key={`hedge-${i}`} assetId="AST-60" position={[x, y, z]} rotation={[0, i * 0.6, 0]} scale={s} />
       ))}

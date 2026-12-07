@@ -162,8 +162,8 @@ const ColdMistWisps: React.FC = () => {
   const particles = useMemo(() => {
     const origins: [number, number, number][] = [
       [-29.5, TIER_Y.IGATPURI + 0.4, -2.5],
-      [21.0, TIER_Y.MIDC + 0.4, 2.2],
-      [23.5, TIER_Y.MIDC + 0.4, 11.2],
+      [21.0, TIER_Y.MIDC + 0.4, 1.4],
+      [7.8, TIER_Y.MIDC + 0.4, -0.2],
     ];
     const items: Array<{ ox: number; oy: number; oz: number; phase: number; speed: number; dx: number; dz: number }> = [];
     origins.forEach(([ox, oy, oz], oi) => {

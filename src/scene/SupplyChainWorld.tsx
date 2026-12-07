@@ -13,6 +13,8 @@ import { SahyadriWaterfall } from './effects/SahyadriWaterfall';
 import { BackdropWorld360 } from './effects/BackdropWorld360';
 import { ZoneMicroDetails } from './effects/ZoneMicroDetails';
 import { IgatpuriExitGateAssembly, LivingNpcWorld } from './characters/LivingNpcSystem';
+import { IntroCloudVeil } from './effects/IntroCloudVeil';
+import { ReverseFirewallXRay } from './effects/ReverseFirewallXRay';
 import { TIER_Y, type FlowViewMode, type LandmarkKind } from '@/data/worldLayout';
 import { SSOT } from '@/data/ssot';
 import { useWorldStore } from '@/stores/useWorldStore';
@@ -122,7 +124,14 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
   const verifiedGates = useWorldStore((s) => s.verifiedGates);
   const playMode = useWorldStore((s) => s.playMode);
   const activeQrScan = useWorldStore((s) => s.activeQrScan);
-  const effectiveShowLabels = showLabels && playMode !== 'firstPerson' && !activeQrScan;
+  const directorState = useWorldStore((s) => s.directorState);
+  const effectiveShowLabels =
+    showLabels &&
+    playMode !== 'firstPerson' &&
+    !activeQrScan &&
+    directorState !== 'INTRO_CLOUDS' &&
+    directorState !== 'QR_GATE_CUTSCENE' &&
+    directorState !== 'TRANSIT_CHASE_CAM';
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -144,6 +153,8 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
       <SahyadriWaterfall />
       <ZoneMicroDetails />
       <OpenWorldVistas />
+      <IntroCloudVeil />
+      <ReverseFirewallXRay />
       <SplineRoadNetwork onSelectTruck={() => onSelectLandmark('truck', 'GPS-5°C')} />
       <IgatpuriExitGateAssembly onSelect={onSelectLandmark} onSelectQr={startQrScan} />
       <LivingNpcWorld />
@@ -183,12 +194,12 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
         <VoxelModel assetId="AST-47" position={[-45.8, yIgt, 5.2]} scale={1.15} cursorPointer onClick={() => onSelectLandmark('strawberries', 'QR-L1')} />
         <VoxelModel assetId="AST-07" position={[-44.6, yIgt, 5.4]} scale={0.95} cursorPointer onClick={() => onSelectLandmark('strawberries', 'QR-L1')} />
 
-        {effectiveShowLabels && (
+        {effectiveShowLabels && activeMilestone === 0 && (
           <MinimalGlassPin
             position={[-53, yIgt + 6.4, -3.5]}
             code="01"
             label="Igatpuri Farm"
-            active={activeMilestone === 0}
+            active={true}
             accent="crimson"
             onClick={() => onSelectLandmark('farm', 'QR-L1')}
           />
@@ -225,12 +236,12 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
         <QrPedestalNode position={[-40.5, yIgt + 0.05, 4.4]} gateCode="QR-01" active={activeMilestone === 1 || !!verifiedGates['QR-01']} onClick={() => startQrScan('QR-01')} />
         <QrPedestalNode position={[-27.5, yIgt + 0.05, -0.5]} gateCode="QR-02" active={activeMilestone === 1 || !!verifiedGates['QR-02']} onClick={() => startQrScan('QR-02')} />
 
-        {effectiveShowLabels && (
+        {effectiveShowLabels && activeMilestone === 1 && (
           <MinimalGlassPin
             position={[-33, yIgt + 5.8, -1.5]}
             code="02"
             label={`Pre-Cool ≤${SSOT.hardGates.precoolMaxC}°C · QR-04 FASTag >₹${SSOT.hardGates.fastagMinInr}`}
-            active={activeMilestone === 1}
+            active={true}
             accent="cyan"
             onClick={() => onSelectLandmark('precool', 'QR-04')}
           />
@@ -256,12 +267,12 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
           <pointLight position={[-10.8, 8.8, 1.5]} color="#FF3B30" intensity={6} distance={10} decay={2} />
         )}
 
-        {effectiveShowLabels && (
+        {effectiveShowLabels && activeMilestone === 2 && (
           <MinimalGlassPin
             position={[-6.5, 11.4, -4.2]}
             code="03"
             label="Kasara Ghat · 5.0°C Transit"
-            active={activeMilestone === 2}
+            active={true}
             accent="green"
             onClick={() => onSelectLandmark('truck', 'GPS-5°C')}
           />
@@ -269,12 +280,12 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
       </group>
 
       {/* =====================================================================
-          ZONE 04 — ANDHERI MIDC COLD HUB (y = +3.0m, Clean Open Cutaway — NO Grey Wrapper!)
+          ZONE 04 — ANDHERI MIDC COLD HUB (y = +3.0m, Unobstructed Dollhouse Cutaway!)
          ===================================================================== */}
       <group name="zone-04-andheri-midc">
         {/* MIDC Perimeter Wall & Security Booth (AST-61) */}
-        <VoxelModel assetId="AST-61" position={[11, yMidc, -10.5]} scale={1.05} />
-        <VoxelModel assetId="AST-61" position={[26, yMidc, -10.5]} scale={1.05} />
+        <VoxelModel assetId="AST-61" position={[7.8, yMidc, -10.5]} scale={1.05} />
+        <VoxelModel assetId="AST-61" position={[22.0, yMidc, -10.5]} scale={1.05} />
 
         {/* Grounded contact shadow beneath AST-28 MIDC Cold Hub */}
         <mesh position={[21, yMidc + 0.02, -3.2]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -309,15 +320,15 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
         <VoxelModel assetId="AST-38" position={[14.2, yMidc + 0.1, 1.0]} rotation={[0, 0.4, 0]} scale={1.05} />
         <VoxelModel assetId="AST-37" position={[21, yMidc + 4.4, 2.2]} scale={1.3} />
 
-        <QrPedestalNode position={[12.8, yMidc + 0.08, 2.2]} gateCode="QR-05" active={activeMilestone === 3 || !!verifiedGates['QR-05']} onClick={() => startQrScan('QR-05')} />
+        <QrPedestalNode position={[14.6, yMidc + 0.08, 2.2]} gateCode="QR-05" active={activeMilestone === 3 || !!verifiedGates['QR-05']} onClick={() => startQrScan('QR-05')} />
         <QrPedestalNode position={[29.8, yMidc + 0.08, 2.2]} gateCode="QR-08" active={activeMilestone === 3 || !!verifiedGates['QR-08']} onClick={() => startQrScan('QR-08')} />
 
-        {effectiveShowLabels && (
+        {effectiveShowLabels && activeMilestone === 3 && (
           <MinimalGlassPin
             position={[21, yMidc + 7.8, -3.2]}
             code="04"
             label="MIDC Hub 2.5°C"
-            active={activeMilestone === 3}
+            active={true}
             accent="cyan"
             onClick={() => onSelectLandmark('cold_storage', 'QR-05')}
           />
@@ -326,39 +337,39 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
 
       {/* =====================================================================
           ZONE 06 — FROXEL AST-53 FROZEN SECONDARY & REVERSE FIREWALL ANNEX (y = +3.0m)
-          Replaces the blank cream shoebox permanently!
+          Relocated to West side wing [7.8, yMidc+0.05, -2.6] so AST-28 is 100% unobstructed!
          ===================================================================== */}
-      <group name="zone-06-ast53-frozen-annex" position={[21.5, yMidc + 0.05, 12.2]}>
+      <group name="zone-06-ast53-frozen-annex" position={[7.8, yMidc + 0.05, -2.6]}>
         <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[12.8, 7.6]} />
+          <planeGeometry args={[12.0, 7.6]} />
           <meshBasicMaterial color="#090D16" transparent opacity={0.26} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
         </mesh>
         <VoxelModel
           assetId="AST-53"
           position={[0, 0, 0]}
           rotation={[0, 0, 0]}
-          scale={1.15}
+          scale={0.96}
           cursorPointer
           onClick={() => onSelectLandmark('value_add', 'QR-06')}
         />
-        <pointLight position={[2.8, 3.0, -0.5]} color="#7FE3F5" intensity={4.0} distance={11} decay={2} />
+        <pointLight position={[2.2, 3.0, -0.5]} color="#7FE3F5" intensity={4.0} distance={11} decay={2} />
 
         {/* Dual Reverse Firewall (AST-35), -18C Freezer (AST-33), ICHIGO POPS (AST-13) & Fresh Punnets */}
-        <VoxelModel assetId="AST-35" position={[-2.6, 0.45, 0.2]} scale={0.95} cursorPointer onClick={() => onSelectLandmark('firewall', 'QR-10')} />
-        <VoxelModel assetId="AST-33" position={[3.2, 0.45, -1.2]} scale={1.0} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
-        <VoxelModel assetId="AST-13" position={[2.4, 0.45, 1.4]} scale={2.8} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
-        <VoxelModel assetId="AST-13" position={[4.0, 0.45, 1.4]} rotation={[0, 0.3, 0]} scale={2.8} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
-        <VoxelModel assetId="AST-08" position={[5.2, 0.45, -0.4]} scale={1.6} cursorPointer onClick={() => onSelectLandmark('strawberries')} />
-        <VoxelModel assetId="AST-07" position={[5.2, 0.45, 1.5]} scale={1.15} cursorPointer onClick={() => onSelectLandmark('strawberries')} />
+        <VoxelModel assetId="AST-35" position={[4.8, 0.45, 0.2]} scale={0.92} cursorPointer onClick={() => onSelectLandmark('firewall', 'QR-10')} />
+        <VoxelModel assetId="AST-33" position={[-2.2, 0.45, -1.0]} scale={0.96} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
+        <VoxelModel assetId="AST-13" position={[-1.4, 0.45, 1.4]} scale={2.5} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
+        <VoxelModel assetId="AST-13" position={[0.4, 0.45, 1.4]} rotation={[0, 0.3, 0]} scale={2.5} cursorPointer onClick={() => onSelectLandmark('value_add', 'QR-06')} />
+        <VoxelModel assetId="AST-08" position={[2.0, 0.45, -0.4]} scale={1.4} cursorPointer onClick={() => onSelectLandmark('strawberries')} />
+        <VoxelModel assetId="AST-07" position={[2.0, 0.45, 1.3]} scale={1.05} cursorPointer onClick={() => onSelectLandmark('strawberries')} />
       </group>
 
-      <QrPedestalNode position={[13.2, yMidc + 0.08, 14.5]} gateCode="QR-10" active={activeMilestone === 5 || !!verifiedGates['QR-10']} onClick={() => startQrScan('QR-10')} />
-      {effectiveShowLabels && (
+      <QrPedestalNode position={[6.2, yMidc + 0.08, 3.6]} gateCode="QR-10" active={activeMilestone === 5 || !!verifiedGates['QR-10']} onClick={() => startQrScan('QR-10')} />
+      {effectiveShowLabels && activeMilestone === 5 && (
         <MinimalGlassPin
-          position={[21.5, yMidc + 5.8, 12.2]}
+          position={[7.8, yMidc + 5.6, -2.6]}
           code="06"
           label="AST-53 Annex -18°C · Flow A/B"
-          active={activeMilestone === 5}
+          active={true}
           accent="amber"
           onClick={() => onSelectLandmark('value_add', 'QR-06')}
         />
@@ -368,7 +379,7 @@ export const SupplyChainWorld: React.FC<SupplyChainWorldProps> = ({
           ZONE 05 — MUMBAI COASTAL CITY (Apollo Bunder + B2B Colaba + B2C Bandra + Marine Drive)
          ===================================================================== */}
       <MumbaiCityMasterplan
-        showLabels={effectiveShowLabels}
+        showLabels={effectiveShowLabels && activeMilestone === 4}
         activeMilestone={activeMilestone}
         tourSpeed={tourSpeed}
         onSelectLandmark={onSelectLandmark}

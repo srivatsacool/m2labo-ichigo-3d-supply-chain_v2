@@ -168,12 +168,14 @@ function buildCreekRibbonGeometry(): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-14.5, 3.24, -15.2),
     new THREE.Vector3(-14.2, 3.22, -9.8),
-    new THREE.Vector3(-13.8, 3.20, -4.4),
-    new THREE.Vector3(-13.2, 3.18, 1.2),
-    new THREE.Vector3(-12.6, 3.16, 8.5),
+    new THREE.Vector3(-13.8, 3.2, -4.4),
+    new THREE.Vector3(-13.2, 3.16, 2.2),
+    new THREE.Vector3(-12.4, 2.96, 10.5),
+    new THREE.Vector3(-11.8, 2.52, 20.0),
+    new THREE.Vector3(-11.2, 2.15, 31.5),
   ]);
-  const segs = 44;
-  const halfW = 1.85;
+  const segs = 68;
+  const halfW = 1.95;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -307,6 +309,11 @@ export const SahyadriWaterfall: React.FC = () => {
     [-13.4, 3.26, -8.4, 0.45],
     [-13.0, 3.26, 0.6, 0.48],
     [-12.1, 3.26, 4.2, 0.44],
+    [-14.1, 3.15, 9.8, 0.72],
+    [-10.4, 3.12, 11.4, 0.68],
+    [-13.8, 2.75, 17.5, 0.78],
+    [-9.8, 2.7, 21.0, 0.74],
+    [-13.2, 2.35, 27.5, 0.82],
   ];
 
   return (

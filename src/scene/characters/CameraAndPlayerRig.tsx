@@ -6,9 +6,13 @@ import * as THREE from 'three';
 import { OVERVIEW_CAMERA, WORLD_ZONES } from '@/data/worldLayout';
 import { sampleTerrainHeight } from '@/scene/terrain/ContinuousTerrain';
 import { PlayerController } from '@/scene/characters/PlayerController';
+import { LIVE_REEFER_POSE } from '@/scene/core/FleetTelemetryRef';
 import { useWorldStore } from '@/stores/useWorldStore';
 
 const _springTemp = new THREE.Vector3();
+const _chaseRight = new THREE.Vector3();
+const _chasePos = new THREE.Vector3();
+const _chaseLook = new THREE.Vector3();
 
 /**
  * 2nd-order critically damped spring damper (smooth C1 velocity continuity, zero overshoot).
@@ -58,6 +62,9 @@ export const CameraAndPlayerRig: React.FC = () => {
   const activeMilestone = useWorldStore((s) => s.activeMilestone);
   const resetSignal = useWorldStore((s) => s.resetSignal);
   const cameraFocusOverride = useWorldStore((s) => s.cameraFocusOverride);
+  const directorState = useWorldStore((s) => s.directorState);
+  const introSeq = useWorldStore((s) => s.introSeq);
+  const xrayFirewallMode = useWorldStore((s) => s.xrayFirewallMode);
 
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const { camera } = useThree();
@@ -67,6 +74,9 @@ export const CameraAndPlayerRig: React.FC = () => {
   const camPosVel = useRef(new THREE.Vector3());
   const camTargetVel = useRef(new THREE.Vector3());
   const isTransitioning = useRef(false);
+  const introTimer = useRef(0);
+  const lastIntroSeq = useRef(introSeq);
+  const introDoneTriggered = useRef(false);
   const playerPos = useRef(new THREE.Vector3(16.0, 3.05, 5.2));
   const playerYaw = useRef(Math.PI);
   const keys = useRef<Record<string, boolean>>({});
@@ -101,8 +111,27 @@ export const CameraAndPlayerRig: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (introSeq !== lastIntroSeq.current) {
+      lastIntroSeq.current = introSeq;
+      introTimer.current = 0;
+      introDoneTriggered.current = false;
+      camera.position.set(8, 66, 36);
+      if (controlsRef.current) {
+        controlsRef.current.target.set(8, 5.0, -1.5);
+        controlsRef.current.update();
+      }
+    }
+  }, [introSeq, camera]);
+
+  useEffect(() => {
     userOrbiting.current = false;
     isTransitioning.current = true;
+
+    if (directorState === 'INTRO_CLOUDS') {
+      basePos.current.set(...OVERVIEW_CAMERA.pos);
+      baseTarget.current.set(...OVERVIEW_CAMERA.target);
+      return;
+    }
 
     if (cameraFocusOverride && playMode === 'journey') {
       basePos.current.set(...cameraFocusOverride.pos);
@@ -121,9 +150,8 @@ export const CameraAndPlayerRig: React.FC = () => {
     if (playMode === 'thirdPerson') {
       // Only snap spawn when user explicitly switched to 3rd person or changed milestone without an active QR scan
       if (!useWorldStore.getState().activeQrScan) {
-        // Safe unobstructed spawn for MIDC (zone 3) & Frozen Annex (zone 5) so AST-53 never blocks camera!
-        const sx = zone.index === 3 ? 16.0 : zone.index === 5 ? 14.5 : zone.target[0];
-        const sz = zone.index === 3 ? 5.2 : zone.index === 5 ? 17.0 : zone.target[2] + 4.0;
+        const sx = zone.index === 3 ? 16.0 : zone.index === 5 ? 6.2 : zone.target[0];
+        const sz = zone.index === 3 ? 5.2 : zone.index === 5 ? 6.4 : zone.target[2] + 4.0;
         const sy = sampleTerrainHeight(sx, sz);
         playerPos.current.set(sx, sy + 0.04, sz);
       }
@@ -137,22 +165,75 @@ export const CameraAndPlayerRig: React.FC = () => {
       return;
     }
 
-    if (zone.index === 3) {
-      // Unobstructed Zone 04 MIDC Hub camera clearing AST-53 Frozen Annex foreground
-      basePos.current.set(10.5, 14.8, 13.8);
-      baseTarget.current.set(21.5, 4.8, -2.8);
+    if (zone.index === 3 && !xrayFirewallMode) {
+      // Front-open dollhouse cutaway framing AST-28 unobstructed
+      basePos.current.set(21.0, 12.2, 15.2);
+      baseTarget.current.set(21.0, 4.6, -3.2);
+      return;
+    }
+
+    if (zone.index === 5 || xrayFirewallMode || directorState === 'REVERSE_FIREWALL_XRAY') {
+      // Elevated 3/4 view showing relocated AST-53 West wing + Reverse Firewall Barrier + AST-28 East Hub
+      basePos.current.set(14.2, 14.2, 16.5);
+      baseTarget.current.set(14.2, 3.8, -1.8);
       return;
     }
 
     basePos.current.set(...zone.cameraPos);
     baseTarget.current.set(...zone.target);
-  }, [playMode, activeMilestone, resetSignal, cameraFocusOverride]);
+  }, [playMode, activeMilestone, resetSignal, cameraFocusOverride, directorState, xrayFirewallMode]);
 
   useFrame(({ clock }, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
     const dt = Math.min(delta, 0.05);
     const t = clock.getElapsedTime();
+
+    // --- 0. CLOUD-DESCENT INTRO DIRECTOR RAIL ---
+    if (directorState === 'INTRO_CLOUDS' && !userOrbiting.current) {
+      introTimer.current += dt;
+      const p = THREE.MathUtils.clamp(introTimer.current / 3.6, 0, 1);
+      const ease = p * p * (3 - 2 * p);
+      scratchDesired.set(
+        THREE.MathUtils.lerp(8, OVERVIEW_CAMERA.pos[0], ease),
+        THREE.MathUtils.lerp(66, OVERVIEW_CAMERA.pos[1], ease),
+        THREE.MathUtils.lerp(36, OVERVIEW_CAMERA.pos[2], ease)
+      );
+      scratchTarget.set(
+        THREE.MathUtils.lerp(6, OVERVIEW_CAMERA.target[0], ease),
+        THREE.MathUtils.lerp(6, OVERVIEW_CAMERA.target[1], ease),
+        THREE.MathUtils.lerp(-2, OVERVIEW_CAMERA.target[2], ease)
+      );
+      springDampVec3(camera.position, scratchDesired, camPosVel.current, 0.25, dt);
+      springDampVec3(controls.target, scratchTarget, camTargetVel.current, 0.25, dt);
+      camera.lookAt(controls.target);
+      controls.update();
+
+      if (introTimer.current >= 3.65 && !introDoneTriggered.current) {
+        introDoneTriggered.current = true;
+        useWorldStore.getState().skipIntro();
+      }
+      return;
+    }
+
+    // --- 0B. LOW-ANGLE KASARA GHAT CHASE-CAM FOLLOWING AST-17 REEFER ---
+    if (directorState === 'TRANSIT_CHASE_CAM' && LIVE_REEFER_POSE.initialized && !userOrbiting.current) {
+      _chaseRight.set(-LIVE_REEFER_POSE.forward.z, 0, LIVE_REEFER_POSE.forward.x).normalize();
+      _chasePos
+        .copy(LIVE_REEFER_POSE.position)
+        .addScaledVector(LIVE_REEFER_POSE.forward, -8.2)
+        .addScaledVector(_chaseRight, 1.8);
+      _chasePos.y += 3.8;
+      _chaseLook.copy(LIVE_REEFER_POSE.position).addScaledVector(LIVE_REEFER_POSE.forward, 6.8);
+      _chaseLook.y += 1.05;
+
+      controls.enableDamping = false;
+      springDampVec3(camera.position, _chasePos, camPosVel.current, 0.28, dt);
+      springDampVec3(controls.target, _chaseLook, camTargetVel.current, 0.22, dt);
+      camera.lookAt(controls.target);
+      controls.update();
+      return;
+    }
 
     // --- 3RD-PERSON EXPLORER & QR PHONE SCAN CAMERA ---
     if (playMode === 'thirdPerson') {

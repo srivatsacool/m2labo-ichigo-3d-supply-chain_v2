@@ -15,6 +15,7 @@ import {
   getMidcHubU,
   sampleMasterLaneInto,
 } from '@/scene/core/Splines';
+import { LIVE_REEFER_POSE } from '@/scene/core/FleetTelemetryRef';
 import {
   TIER_Y,
   type FlowViewMode,
@@ -231,6 +232,7 @@ export const DiegeticFlows: React.FC<DiegeticFlowsProps> = ({
   tourSpeed,
 }) => {
   const chaosScenario = useWorldStore((s) => s.chaosScenario);
+  const reeferLaunchSeq = useWorldStore((s) => s.reeferLaunchSeq);
   const fastagBlocked = chaosScenario === 'fastag_hold';
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -269,6 +271,7 @@ export const DiegeticFlows: React.FC<DiegeticFlowsProps> = ({
     boostTimer: 0,
   });
   const prevBoost = useRef(returnBoost);
+  const prevLaunchSeq = useRef(reeferLaunchSeq);
 
   const uMidc = useMemo(() => getMidcHubU(), []);
   const uSplit = useMemo(() => getConnectorStartU(), []);
@@ -282,6 +285,11 @@ export const DiegeticFlows: React.FC<DiegeticFlowsProps> = ({
     if (returnBoost !== prevBoost.current) {
       prevBoost.current = returnBoost;
       fs.boostTimer = 3.5;
+    }
+    if (reeferLaunchSeq !== prevLaunchSeq.current) {
+      prevLaunchSeq.current = reeferLaunchSeq;
+      fs.reeferP = 0.025;
+      fs.reeferSpeed = 0.25;
     }
     const boostMult = fs.boostTimer > 0 ? 2.4 : 1.0;
     if (fs.boostTimer > 0) fs.boostTimer = Math.max(0, fs.boostTimer - dt);
@@ -356,6 +364,12 @@ export const DiegeticFlows: React.FC<DiegeticFlowsProps> = ({
       reeferBraking || fastagBlocked,
       fastagBlocked ? 1 : computePortalScale(fs.reeferP)
     );
+    LIVE_REEFER_POSE.position.set(_flowPos.x, _flowPos.y + 0.08, _flowPos.z);
+    LIVE_REEFER_POSE.quaternion.copy(_flowQuat);
+    LIVE_REEFER_POSE.forward.set(0, 0, 1).applyQuaternion(_flowQuat).normalize();
+    LIVE_REEFER_POSE.u = reeferU;
+    LIVE_REEFER_POSE.speed = fs.reeferSpeed;
+    LIVE_REEFER_POSE.initialized = true;
 
     // Normal Van tracks behind/ahead of Reefer maintaining >= 9.5m headway
     const gapAheadNormal = ((fs.reeferP - fs.normalVanP + 1) % 1) * igtSpanMeters;
