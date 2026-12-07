@@ -1,0 +1,115 @@
+{
+  "$schema": "https://artcraft.studio/schemas/materialcraft-v1.json",
+  "version": "1.0.0",
+  "project": "M2Labo_Digital_Twin",
+  "description": "ArtCraft MaterialCraft PBR graph definitions for Mumbai Coastal & MIDC urban architectural surfaces",
+  "output": {
+    "directory": "public/textures/pbr",
+    "resolution": [512, 512],
+    "seamless": true,
+    "format": "webp",
+    "quality": 86,
+    "channels": ["albedo", "normal", "roughness", "ao"],
+    "normalConvention": "opengl-tangent-y-up"
+  },
+  "materials": [
+    {
+      "name": "mumbai_asphalt_weathered",
+      "label": "Mumbai Weathered Asphalt",
+      "baseColorHex": "#323840",
+      "roughnessRange": [0.78, 0.92],
+      "metalness": 0.02,
+      "normalStrength": 1.6,
+      "graph": {
+        "nodes": [
+          { "id": "base_tarmac", "type": "solid_color", "hex": "#323840" },
+          { "id": "mineral_aggregate", "type": "voronoi_speckle", "scale": 48, "colors": ["#454D57", "#262B31", "#596069"] },
+          { "id": "tire_wear_tracks", "type": "directional_fbm", "axis": "y", "octaves": 4, "darken": 0.14 },
+          { "id": "micro_cracks", "type": "worley_edge_crack", "frequency": 6, "width": 0.018, "depth": 0.45 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 1.6 }
+        ]
+      }
+    },
+    {
+      "name": "colaba_sandstone_plaster",
+      "label": "Colaba Heritage Sandstone & Lime Plaster",
+      "baseColorHex": "#D8B788",
+      "roughnessRange": [0.68, 0.90],
+      "metalness": 0.0,
+      "normalStrength": 1.8,
+      "graph": {
+        "nodes": [
+          { "id": "ashlar_blocks", "type": "running_bond_brick", "columns": 4, "rows": 8, "mortarWidth": 0.035, "bevel": 0.04 },
+          { "id": "sandstone_tint", "type": "per_cell_variation", "baseHex": "#D8B788", "warmShift": "#C9A16E", "lightShift": "#E3C99F" },
+          { "id": "monsoon_patina", "type": "toroidal_fbm", "octaves": 5, "moistureTint": "#B39368" },
+          { "id": "stucco_grain", "type": "fine_mineral_noise", "amplitude": 0.08 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 1.8 }
+        ]
+      }
+    },
+    {
+      "name": "marine_drive_basalt_seawall",
+      "label": "Marine Drive Coastal Basalt Masonry",
+      "baseColorHex": "#3F464D",
+      "roughnessRange": [0.55, 0.88],
+      "metalness": 0.03,
+      "normalStrength": 2.4,
+      "graph": {
+        "nodes": [
+          { "id": "basalt_courses", "type": "staggered_masonry", "columns": 4, "rows": 6, "mortarWidth": 0.045, "chiselFace": true },
+          { "id": "basalt_albedo", "type": "stone_variegation", "baseHex": "#3F464D", "darkHex": "#2C3137", "saltCrustHex": "#6B7278" },
+          { "id": "coastal_salt_streaks", "type": "vertical_drip_fbm", "saltDeposit": 0.22, "wetSheenRoughness": 0.55 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 2.4 }
+        ]
+      }
+    },
+    {
+      "name": "sidewalk_paver_stone",
+      "label": "Mumbai Promenade Interlocking Stone Pavers",
+      "baseColorHex": "#CEC3AE",
+      "roughnessRange": [0.66, 0.88],
+      "metalness": 0.0,
+      "normalStrength": 1.9,
+      "graph": {
+        "nodes": [
+          { "id": "herringbone_grid", "type": "herringbone_paver", "repeat": 8, "jointWidth": 0.04, "chamfer": 0.06 },
+          { "id": "limestone_palette", "type": "per_cell_variation", "baseHex": "#CEC3AE", "warmHex": "#D7CCB8", "coolHex": "#BEB49F" },
+          { "id": "foot_traffic_polish", "type": "toroidal_fbm", "roughnessOffset": -0.14 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 1.9 }
+        ]
+      }
+    },
+    {
+      "name": "terracotta_roof_tile",
+      "label": "Coastal Mangalore Terracotta Roof Tile",
+      "baseColorHex": "#B85A3A",
+      "roughnessRange": [0.62, 0.86],
+      "metalness": 0.0,
+      "normalStrength": 2.5,
+      "graph": {
+        "nodes": [
+          { "id": "scalloped_courses", "type": "overlapping_barrel_tile", "columns": 8, "rows": 6, "scallopProfile": "cosine_ridge" },
+          { "id": "clay_firing_tone", "type": "per_tile_variation", "baseHex": "#B85A3A", "kilnDarkHex": "#944329", "sunBleachHex": "#CA714E" },
+          { "id": "overlap_ao", "type": "course_step_occlusion", "intensity": 0.55 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 2.5 }
+        ]
+      }
+    },
+    {
+      "name": "painted_shopfront_wood",
+      "label": "Heritage Painted Timber Shopfront Slats",
+      "baseColorHex": "#3D5B47",
+      "roughnessRange": [0.52, 0.78],
+      "metalness": 0.02,
+      "normalStrength": 1.7,
+      "graph": {
+        "nodes": [
+          { "id": "tongue_groove_slats", "type": "vertical_planks", "count": 8, "bevelWidth": 0.05 },
+          { "id": "teak_grain", "type": "anisotropic_wood_fbm", "stretchY": 14, "ringContrast": 0.18 },
+          { "id": "heritage_paint", "type": "layered_coat", "paintHex": "#3D5B47", "undercoatTeakHex": "#6B4E35", "edgeWear": 0.16 },
+          { "id": "sobel_normal", "type": "height_to_normal", "kernel": "sobel3x3", "strength": 1.7 }
+        ]
+      }
+    }
+  ]
+}

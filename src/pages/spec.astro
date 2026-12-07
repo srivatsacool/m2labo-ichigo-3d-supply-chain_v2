@@ -1,0 +1,68 @@
+---
+export const prerender = true;
+import '@/index.css';
+import { SSOT } from '@/data/ssot';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M²Labo Bharat — SSOT Operational Spec ({SSOT.baseline})</title>
+  </head>
+  <body class="bg-[#F5EFE2] text-[#1A1D1F] min-h-screen p-6 md:p-10 overflow-auto">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <header class="flex items-center justify-between border-b border-[#1D4B2C]/20 pb-4">
+        <div>
+          <div class="text-xs font-mono-num uppercase text-[#1D4B2C] font-bold">
+            {SSOT.baseline} · FSSAI {SSOT.entity.fssai}
+          </div>
+          <h1 class="font-display text-3xl font-extrabold text-[#1D4F06]">
+            {SSOT.entity.name} — Cold-Chain Specification
+          </h1>
+        </div>
+        <a
+          href="/"
+          class="px-4 py-2 rounded-xl bg-[#1D4B2C] text-white text-sm font-semibold hover:bg-[#163a22] transition"
+        >
+          ← Back to 3D World
+        </a>
+      </header>
+
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-[#1D4B2C]/15">
+          <div class="text-xs text-slate-500">Pre-Cool Gate</div>
+          <div class="font-mono-num text-xl font-bold text-[#0284C7]">≤ {SSOT.hardGates.precoolMaxC}°C</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-[#1D4B2C]/15">
+          <div class="text-xs text-slate-500">Transit Hold</div>
+          <div class="font-mono-num text-xl font-bold text-[#0284C7]">{SSOT.hardGates.transitHoldC.toFixed(1)}°C</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-[#1D4B2C]/15">
+          <div class="text-xs text-slate-500">Frozen Annex</div>
+          <div class="font-mono-num text-xl font-bold text-[#0284C7]">≤ {SSOT.hardGates.frozenMaxC}°C</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-[#1D4B2C]/15">
+          <div class="text-xs text-slate-500">FASTag Hard Gate</div>
+          <div class="font-mono-num text-xl font-bold text-[#1D4B2C]">&gt; ₹{SSOT.hardGates.fastagMinInr}</div>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 border border-[#1D4B2C]/15 space-y-3">
+        <h2 class="font-display font-bold text-lg text-[#1D4F06]">SKUs &amp; Packaging</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {SSOT.skus.map((sku) => (
+            <div class="rounded-xl bg-[#F5EFE2] p-3 border border-[#1D4B2C]/10">
+              <div class="flex justify-between font-bold text-sm">
+                <span>{sku.name} ({sku.grade})</span>
+                <span class="font-mono-num text-[#D63333]">{sku.b2cMrpInr ? `₹${sku.b2cMrpInr}` : 'B2B'}</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">{sku.packaging}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

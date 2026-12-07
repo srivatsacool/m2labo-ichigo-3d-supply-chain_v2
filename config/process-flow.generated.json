@@ -1,0 +1,860 @@
+{
+  "_meta": {
+    "generatedBy": "scripts/sync-master-flow.mjs",
+    "sourceFile": "../M2Labo/02_MASTER_PROCESS/MASTER_PROCESS_FLOW.md",
+    "sourceSha256": "9c8596cd10860525a68e3e9aa3c911e40c980f8b439948942aaba9fcc2686ff8",
+    "schemaVersion": "1.0.0"
+  },
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-06",
+  "baseline": "M2L-SOP-2026-01 (Rev 2.0) + Dec 6 Field Notes",
+  "entity": {
+    "name": "M2Labo Bharat Pvt. Ltd.",
+    "lead": "Devang",
+    "brands": [
+      "ICHIGO® Maharashtra",
+      "Vegibus India (vegibus.in)"
+    ],
+    "fssai": "11526004000026",
+    "registeredAddress": "Plot 354, Matunga Mansion No. 1, Bhandarkar Rd, Matunga CR, Mumbai 400019",
+    "ownershipBoundary": "Starts strictly at Igatpuri Farm Handover Dock (QR-01) from HiMedia Laboratories / Higronics."
+  },
+  "hardGates": {
+    "precoolMaxC": 4.5,
+    "ucDavisOptimumC": 0,
+    "pilotTargetC": [
+      1,
+      2
+    ],
+    "transitHoldC": 5,
+    "frozenMaxC": -18,
+    "fastagMinInr": 1000,
+    "biologicalClockMaxMin": 120,
+    "dockSlaPilotMin": 30,
+    "zeroDoorstepAbandonment": true,
+    "zeroMixingReverseFirewall": true,
+    "strictFifo": true,
+    "b3ToB2Blocked": true,
+    "mumbaiTruckEntryBans": [
+      "08:00-11:00",
+      "16:00-21:00"
+    ]
+  },
+  "skus": [
+    {
+      "code": "ICHIGO_S",
+      "grade": "S",
+      "name": "ICHIGO Everyday",
+      "netWeightG": 250,
+      "berryCount": 20,
+      "b2cMrpInr": 548,
+      "packaging": "250g single-layer calyx-up black window punnet",
+      "channel": "B2C"
+    },
+    {
+      "code": "ICHIGO_M",
+      "grade": "M",
+      "name": "ICHIGO Classic",
+      "netWeightG": 250,
+      "berryCount": 15,
+      "b2cMrpInr": 598,
+      "packaging": "250g single-layer calyx-up black window punnet",
+      "channel": "B2C"
+    },
+    {
+      "code": "ICHIGO_L",
+      "grade": "L",
+      "name": "ICHIGO Select",
+      "netWeightG": 250,
+      "berryCount": 11,
+      "b2cMrpInr": 648,
+      "packaging": "250g single-layer calyx-up black window punnet",
+      "channel": "B2C"
+    },
+    {
+      "code": "ICHIGO_2L",
+      "grade": "2L",
+      "name": "ICHIGO Signature",
+      "netWeightG": 250,
+      "berryCount": 9,
+      "b2cMrpInr": 798,
+      "packaging": "250g single-layer calyx-up black window punnet",
+      "channel": "B2C"
+    },
+    {
+      "code": "ICHIGO_B2B_BULK",
+      "grade": "BULK",
+      "name": "ICHIGO B2B Bulk",
+      "netWeightG": 5000,
+      "berryCount": null,
+      "b2cMrpInr": null,
+      "packaging": "5-50+ kg bulk crates / EPS boxes (Morning, Midday, Evening windows)",
+      "channel": "B2B",
+      "status": "RATE_CARD_UNVERIFIED"
+    },
+    {
+      "code": "ICHIGO_POPS",
+      "grade": "VALUE_ADD",
+      "name": "ICHIGO POPS",
+      "netWeightG": 290,
+      "berryCount": 30,
+      "b2cMrpInr": 349,
+      "luxuryMrpInr": 449,
+      "packaging": "3-piece split-lid pedestal box (220x150x48 mm) + 2x50 ml matte-black dip cups (45g dark + 45g white choco)",
+      "channel": "D2C_QCOMM_LUXURY"
+    }
+  ],
+  "hubs": [
+    {
+      "code": "HIMEDIA_IGT",
+      "name": "HiMedia Laboratories / Higronics Farm",
+      "city": "Igatpuri",
+      "role": "UPSTREAM_SUPPLIER",
+      "inCustody": false,
+      "status": "LOCKED",
+      "notes": "Vertical hydroponic towers, SAKURA & HARUHI berries, robotic harvesters. Outside M2Labo custody."
+    },
+    {
+      "code": "IGT_DOCK",
+      "name": "Igatpuri Farm Handover & Pack Dock",
+      "city": "Igatpuri",
+      "role": "ORIGIN_HANDOVER",
+      "inCustody": true,
+      "status": "LOCKED",
+      "notes": "Custody starts at QR-01. Pre-cool <=4.5C, L1-L3 packing, sensor & FASTag dispatch gate."
+    },
+    {
+      "code": "MIDC_ANDHERI",
+      "name": "Andheri MIDC Cold Hub",
+      "city": "Mumbai",
+      "role": "PRIMARY_DISTRIBUTION_HUB",
+      "inCustody": true,
+      "status": "LOCKED",
+      "notes": "2-way receiving, size-separated cold racks, 4-bucket QC, reshuffle station, -18C freezer, Vegibus dispatch."
+    },
+    {
+      "code": "GHATKOPAR_HUB",
+      "name": "Ghatkopar Satellite Hub",
+      "city": "Mumbai",
+      "role": "SATELLITE_HUB",
+      "inCustody": true,
+      "status": "NOTEBOOK_NEW",
+      "notes": "Added from Dec 6 notebook notes as Mumbai distribution node alongside Andheri MIDC & Matunga."
+    },
+    {
+      "code": "MATUNGA_HUB",
+      "name": "Matunga Hub / Registered Office",
+      "city": "Mumbai",
+      "role": "SATELLITE_HUB",
+      "inCustody": true,
+      "status": "NOTEBOOK_NEW",
+      "notes": "Plot 354, Matunga Mansion No. 1, Bhandarkar Rd; flagged in Dec 6 notebook as potential dispatch node."
+    }
+  ],
+  "stages": [
+    {
+      "id": "STG-01",
+      "label": "Farm Handover (IGT)",
+      "sopRefs": [
+        "SOP-01"
+      ],
+      "gateCodes": [
+        "QR-01",
+        "QR-L1"
+      ],
+      "swimlane": 1,
+      "worldZone": "igatpuri_dock"
+    },
+    {
+      "id": "STG-02",
+      "label": "Processing",
+      "sopRefs": [
+        "SOP-02"
+      ],
+      "gateCodes": [
+        "QR-02",
+        "QR-03"
+      ],
+      "swimlane": 1,
+      "worldZone": "igatpuri_precool_pack"
+    },
+    {
+      "id": "STG-03",
+      "label": "Transit",
+      "sopRefs": [
+        "SOP-03"
+      ],
+      "gateCodes": [
+        "QR-04"
+      ],
+      "swimlane": 2,
+      "worldZone": "kasara_samruddhi_corridor"
+    },
+    {
+      "id": "STG-04",
+      "label": "MIDC",
+      "sopRefs": [
+        "SOP-04",
+        "SOP-05"
+      ],
+      "gateCodes": [
+        "QR-05",
+        "QR-06",
+        "QR-07",
+        "QR-08"
+      ],
+      "swimlane": 3,
+      "worldZone": "andheri_midc_hub"
+    },
+    {
+      "id": "STG-05",
+      "label": "Delivery (Mumbai)",
+      "sopRefs": [
+        "SOP-06"
+      ],
+      "gateCodes": [
+        "QR-09"
+      ],
+      "swimlane": 5,
+      "worldZone": "mumbai_last_mile"
+    },
+    {
+      "id": "STG-06",
+      "label": "Completed",
+      "sopRefs": [
+        "SOP-07"
+      ],
+      "gateCodes": [
+        "QR-10"
+      ],
+      "swimlane": 7,
+      "worldZone": "reverse_dual_loops"
+    }
+  ],
+  "qrGates": [
+    {
+      "code": "QR-L1",
+      "title": "HiMedia Punnet Origin Tag (250g)",
+      "sopRef": "SOP-01",
+      "stageId": "STG-01",
+      "swimlane": 1,
+      "role": "FARM_LEAD",
+      "nextState": "TAGGED_AT_ORIGIN",
+      "location": "IGT_DOCK",
+      "hardGateRule": "Must carry HiMedia plantation date, picking timestamp (T1), cultivar (SAKURA/HARUHI), and size grade (S/M/L/2L).",
+      "checklist": [
+        {
+          "id": "l1_t1",
+          "label": "Confirm HiMedia picking timestamp (T1) readable on punnet QR",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "l1_grade",
+          "label": "Verify punnet weight (250g) & berry count matches grade (S/M/L/2L)",
+          "type": "select",
+          "options": [
+            "S (20)",
+            "M (15)",
+            "L (11)",
+            "2L (9)"
+          ],
+          "required": true
+        },
+        {
+          "id": "l1_brix",
+          "label": "Sample Brix reading (target 11.0-12.3)",
+          "type": "number",
+          "required": false,
+          "threshold": {
+            "min": 11,
+            "max": 12.3
+          }
+        }
+      ],
+      "photoPrompts": [
+        "Close-up of 250g calyx-up black window punnet & HiMedia QR label"
+      ],
+      "twinAnimationTrigger": "focus_punnet_inspect"
+    },
+    {
+      "code": "QR-01",
+      "title": "Igatpuri Farm Handover Lot Acceptance",
+      "sopRef": "SOP-01",
+      "stageId": "STG-01",
+      "swimlane": 1,
+      "role": "FARM_LEAD",
+      "nextState": "HANDED_OVER",
+      "location": "IGT_DOCK",
+      "hardGateRule": "Custody starts strictly here (T2). Log T1 separately; verify harvest triage (LOW=Normal Van+EPS vs HIGH=Reefer+Crates) and HiMedia extra reshuffle tray.",
+      "checklist": [
+        {
+          "id": "g01_count",
+          "label": "Physical tray/punnet count matches HiMedia handover slip",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g01_extra",
+          "label": "HiMedia extra reshuffle strawberry tray received for MIDC QA",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g01_triage",
+          "label": "Harvest volume mode selected (LOW: Normal Van+EPS / HIGH: Reefer+Crates)",
+          "type": "select",
+          "options": [
+            "LOW_NORMAL_EPS",
+            "HIGH_REEFER_CRATES"
+          ],
+          "required": true
+        },
+        {
+          "id": "g01_dock_sla",
+          "label": "Handover-to-precool queue time <= 30 min (T3 - T2 pilot SLA)",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "max": 30
+          }
+        }
+      ],
+      "photoPrompts": [
+        "Handover dock lot stack with HiMedia slip",
+        "Extra reshuffle tray photo"
+      ],
+      "twinAnimationTrigger": "handover_dock_accept"
+    },
+    {
+      "code": "QR-02",
+      "title": "Pre-Cool Clearance & Inner Box Pack (2x250g)",
+      "sopRef": "SOP-02",
+      "stageId": "STG-02",
+      "swimlane": 1,
+      "role": "FARM_LEAD",
+      "nextState": "PRE_COOLED",
+      "location": "IGT_DOCK",
+      "hardGateRule": "BLOCK if core berry pulp temperature > 4.5C (1-2C under UC Davis pilot toggle). Pack 2x250g punnets per 30x22 cm flat cardboard inner box.",
+      "checklist": [
+        {
+          "id": "g02_pulp",
+          "label": "Core berry pulp temperature (C) <= 4.5C",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "max": 4.5
+          }
+        },
+        {
+          "id": "g02_inner",
+          "label": "2 x 250g identical-grade punnets packed per 30x22 cm flat inner box",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g02_cond",
+          "label": "Zero condensation / zero crushed calyxes before box closure",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Digital pulp probe showing <=4.5C",
+        "Open 30x22 cm 2-punnet inner box"
+      ],
+      "twinAnimationTrigger": "precool_complete_pack_inner"
+    },
+    {
+      "code": "QR-03",
+      "title": "Master EPS / Crate Pack & Sensor Gate",
+      "sopRef": "SOP-02",
+      "stageId": "STG-02",
+      "swimlane": 1,
+      "role": "FARM_LEAD",
+      "nextState": "PACKED_SEALED",
+      "location": "IGT_DOCK",
+      "hardGateRule": "Normal Van: active EN 12830 Class 0.5 logger LED verified ON inside EVERY 46x33 cm EPS box + conditioned 0-2C ice packs below baffle tray. Cold Van: built-in probe checked ONCE pre-load.",
+      "checklist": [
+        {
+          "id": "g03_ice",
+          "label": "Conditioned 0C to +2C ice packs placed below perforated baffle tray + desiccant (EPS mode)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g03_sensor",
+          "label": "Sensor rule passed (Normal Van: active LED per box / Cold Van: cabin probe once)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g03_seal",
+          "label": "EPS lid sealed with 2-inch BOPP tape / High-harvest crate latched & labeled",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Open EPS cutaway showing baffle & green logger LED",
+        "Sealed master box / crate label"
+      ],
+      "twinAnimationTrigger": "eps_cutaway_seal_load"
+    },
+    {
+      "code": "QR-04",
+      "title": "Line-Haul Trip Exit & FASTag Hard Gate",
+      "sopRef": "SOP-03",
+      "stageId": "STG-03",
+      "swimlane": 2,
+      "role": "DRIVER_DISPATCH",
+      "nextState": "IN_TRANSIT",
+      "location": "IGT_DOCK",
+      "hardGateRule": "HOLD DISPATCH (EXC-09) if Driver Auth != PASS OR FASTag balance <= INR 1,000 OR GPS heartbeat offline. Maintain 5.0C hold & obey Mumbai truck entry bans.",
+      "checklist": [
+        {
+          "id": "g04_auth",
+          "label": "Driver identity & license authorization PASS",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g04_fastag",
+          "label": "FASTag balance (INR) strictly > 1000",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "minExclusive": 1000
+          }
+        },
+        {
+          "id": "g04_route",
+          "label": "Route selected (Kasara Ghat NH-160 vs Samruddhi Mahamarg)",
+          "type": "select",
+          "options": [
+            "ROUTE_A_KASARA_GHAT",
+            "ROUTE_B_SAMRUDDHI_EXP"
+          ],
+          "required": true
+        },
+        {
+          "id": "g04_gps",
+          "label": "Live GPS heartbeat & 5.0C cabin/box hold confirmed",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Vehicle number plate & sealed cargo doors",
+        "FASTag wallet balance screenshot (> INR 1,000)"
+      ],
+      "twinAnimationTrigger": "dispatch_linehaul_highway"
+    },
+    {
+      "code": "QR-05",
+      "title": "Andheri MIDC 2-Way Receiving & Temp Audit",
+      "sopRef": "SOP-04",
+      "stageId": "STG-04",
+      "swimlane": 3,
+      "role": "MIDC_QC",
+      "nextState": "QC_PENDING",
+      "location": "MIDC_ANDHERI",
+      "hardGateRule": "2-way physical match against QR-04 manifest + download/audit logger readings (5.0C threshold). Unload directly onto size-separated cold racks (2L/L/M/S).",
+      "checklist": [
+        {
+          "id": "g05_match",
+          "label": "2-way count matches QR-04 dispatch manifest",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g05_temp",
+          "label": "Arrival transit logger / probe peak temperature (C) <= 5.0C",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "max": 5
+          }
+        },
+        {
+          "id": "g05_staff",
+          "label": "Unloading crew meets box volume rule (<=15: 2, 16-35: 2-3, >35: OED-05)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g05_racks",
+          "label": "Stock placed immediately on size-separated cold racks (2L/L/M/S)",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Unloading dock seal & box count",
+        "Logger temperature readout / cold rack placement"
+      ],
+      "twinAnimationTrigger": "midc_arrive_unload_cutaway"
+    },
+    {
+      "code": "QR-06",
+      "title": "Frozen Secondary Stock Ledger (B2 & Ichigo Pops)",
+      "sopRef": "SOP-04",
+      "stageId": "STG-04",
+      "swimlane": 3,
+      "role": "MIDC_QC",
+      "nextState": "FROZEN_SECONDARY",
+      "location": "MIDC_ANDHERI",
+      "hardGateRule": "FSSAI HARD BLOCK: Bucket 3 (moldy/rotten) MUST NEVER enter Bucket 2 (frozen puree / Ichigo Pops). Freezer temperature strictly <= -18.0C.",
+      "checklist": [
+        {
+          "id": "g06_nomold",
+          "label": "Zero mold/rot verified (B3 bio-waste physically segregated before freezing)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g06_freezer",
+          "label": "Freezer chamber temperature (C) <= -18.0C",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "max": -18
+          }
+        },
+        {
+          "id": "g06_route",
+          "label": "Secondary allocation tagged (Frozen Puree OED-06A vs Ichigo Pops)",
+          "type": "select",
+          "options": [
+            "FROZEN_PUREE_OED06A",
+            "ICHIGO_POPS_VALUE_ADD"
+          ],
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Segregated B2 clean secondary tray & -18C freezer display"
+      ],
+      "twinAnimationTrigger": "midc_qc_to_freezer_pops"
+    },
+    {
+      "code": "QR-07",
+      "title": "4-Bucket Mass Balance, Reshuffle & Strict FIFO Allocation",
+      "sopRef": "SOP-04 / SOP-05",
+      "stageId": "STG-04",
+      "swimlane": 4,
+      "role": "MIDC_QC",
+      "nextState": "ALLOCATED",
+      "location": "MIDC_ANDHERI",
+      "hardGateRule": "Mass balance MUST reconcile exactly (B1 + B2 + B3 + B4 = Received). Reshuffle uses HiMedia extra tray; allocate Prime B1 strictly by FIFO (T1 primary, T2 fallback).",
+      "checklist": [
+        {
+          "id": "g07_balance",
+          "label": "4-Bucket Mass Balance reconciled (B1 Prime + B2 Frozen + B3 Discard + B4 Reshuffle = Total)",
+          "type": "mass_balance",
+          "required": true
+        },
+        {
+          "id": "g07_reshuffle",
+          "label": "Defect berries replaced using HiMedia extra reshuffle tray where applicable",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g07_fifo",
+          "label": "Strict FIFO verified (oldest T1 supplier_harvest_ts allocated first)",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Reshuffled prime punnet inspection tray",
+        "Bio-waste B3 disposal log photo (if any)"
+      ],
+      "twinAnimationTrigger": "midc_reshuffle_fifo_pick"
+    },
+    {
+      "code": "QR-08",
+      "title": "Last-Mile Container Sizing & Custody Exit",
+      "sopRef": "SOP-05",
+      "stageId": "STG-04",
+      "swimlane": 4,
+      "role": "FULFILMENT_LEAD",
+      "nextState": "CUSTODY_OUT",
+      "location": "MIDC_ANDHERI",
+      "hardGateRule": "Assign container per OED-01 (3L/10L/35L/50L/100L matte-black insulated bag or ColdCube 35L) + coolant + external temp meter + exit GST invoice.",
+      "checklist": [
+        {
+          "id": "g08_container",
+          "label": "Container sized per order volume (3L/10L/35L/50L/100L Bag or ColdCube 35L)",
+          "type": "select",
+          "options": [
+            "BAG_3L",
+            "BAG_10L",
+            "BAG_35L",
+            "BAG_50L",
+            "BAG_100L",
+            "COLDCUBE_35L"
+          ],
+          "required": true
+        },
+        {
+          "id": "g08_mode",
+          "label": "Delivery mode chosen (B2B Cold Van / 2W Rider / 3PL Milk Run / Public Transit 2km)",
+          "type": "select",
+          "options": [
+            "B2B_COLD_VAN",
+            "B2B_2W_RIDER",
+            "B2C_3PL_MILK_RUN",
+            "LOCAL_PUBLIC_TRANSIT_2KM"
+          ],
+          "required": true
+        },
+        {
+          "id": "g08_invoice",
+          "label": "Vegibus GST invoice generated & bag custody assigned to rider",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Packed insulated bag / ColdCube with external thermometer showing <=5C"
+      ],
+      "twinAnimationTrigger": "midc_dispatch_last_mile"
+    },
+    {
+      "code": "QR-09",
+      "title": "Customer Handover & Proof of Delivery (POD)",
+      "sopRef": "SOP-06",
+      "stageId": "STG-05",
+      "swimlane": 5,
+      "role": "LAST_MILE_RIDER",
+      "nextState": "DELIVERED",
+      "location": "MUMBAI_CUSTOMER",
+      "hardGateRule": "ZERO DOORSTEP ABANDONMENT: Capture OTP/photo/temp at handover (T7). If customer unavailable, trigger Cold RTO back to MIDC immediately.",
+      "checklist": [
+        {
+          "id": "g09_handover",
+          "label": "Customer physically received order (Zero doorstep abandonment)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g09_temp",
+          "label": "Handover container temperature (C) <= 5.0C",
+          "type": "number",
+          "required": true,
+          "threshold": {
+            "max": 5
+          }
+        },
+        {
+          "id": "g09_otp",
+          "label": "Customer OTP / signature confirmed in app",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Customer handover POD photo (punnet seal intact, never unattended doorstep)"
+      ],
+      "twinAnimationTrigger": "mumbai_customer_pod_deliver"
+    },
+    {
+      "code": "QR-10",
+      "title": "Dual-Loop Reverse Asset Return & Zero-Mixing Firewall",
+      "sopRef": "SOP-07",
+      "stageId": "STG-06",
+      "swimlane": 7,
+      "role": "REVERSE_CLERK",
+      "nextState": "AVAILABLE",
+      "location": "MIDC_ANDHERI",
+      "hardGateRule": "ZERO-MIXING FIREWALL (EXC-26): Flow A (MIDC bags, ColdCube, LM loggers) MUST NEVER mix with Flow B (Igatpuri EPS boxes, ice packs, crates, box loggers). >=98.5% same-day bag return.",
+      "checklist": [
+        {
+          "id": "g10_flow",
+          "label": "Asset loop verified (Flow A: Mumbai->MIDC vs Flow B: MIDC->Igatpuri)",
+          "type": "select",
+          "options": [
+            "FLOW_A_MIDC_BAGS_COLDCUBE",
+            "FLOW_B_IGATPURI_EPS_CRATES"
+          ],
+          "required": true
+        },
+        {
+          "id": "g10_nomix",
+          "label": "Zero-Mixing Firewall passed (no Flow A/B cross-contamination)",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "g10_logger",
+          "label": "Logger reconciled within 24h & container sanitized (AVAILABLE or QUARANTINE)",
+          "type": "select",
+          "options": [
+            "AVAILABLE",
+            "QUARANTINE_DAMAGED"
+          ],
+          "required": true
+        }
+      ],
+      "photoPrompts": [
+        "Returned sanitized bag/EPS asset with serial QR visible"
+      ],
+      "twinAnimationTrigger": "reverse_firewall_return_loop"
+    }
+  ],
+  "oeds": [
+    {
+      "id": "OED-01",
+      "title": "Last-Mile Insulated Bag & ColdCube 35L Cut-Offs",
+      "status": "PENDING",
+      "defaultValue": "3L:1-2, 10L:3-6, 35L:8-18, 50L:19-28, 100L:29-50+, ColdCube35L:18-24",
+      "notes": "Verify ColdCube 35L source spec discrepancy: payload 42x29x29 cm = 35.3 L vs printed 'Vol 34 kg' (Tare 30 kg, INR 24,000)."
+    },
+    {
+      "id": "OED-02",
+      "title": "B2B Cold Van vs 2W Rider Cut-Off",
+      "status": "PENDING",
+      "defaultValue": "2W: <=10-12 kg, <=12 km, <=45 min | Cold Van: >12 kg or multi-drop or >45 min",
+      "notes": "Drives 3D vehicle spawn in Tab 1/3 and cost/kg curve in ERP."
+    },
+    {
+      "id": "OED-03",
+      "title": "3PL Same-Day Bag Return SLA & Deductions",
+      "status": "PENDING",
+      "defaultValue": "Return by 22:00 same-day; >24h SEV-2 alert; >72h auto-deduct (100% <6mo / 75% 6-12mo / 50% >12mo)",
+      "notes": "Target >=98.5% same-day bag return."
+    },
+    {
+      "id": "OED-04",
+      "title": "B2C 1-4 Punnet Thermal Pouch Format",
+      "status": "PENDING",
+      "defaultValue": "Foil/EPE pouch (INR 13-40) + 0C gel pack (INR 10-24) + absorbent pad (~INR 25-55 total)",
+      "notes": "Applies to small B2C orders inside 3PL milk runs."
+    },
+    {
+      "id": "OED-05",
+      "title": "MIDC Unloading Crew Formula (>35 EPS Boxes)",
+      "status": "PENDING",
+      "defaultValue": "min(5, max(2, ceil(Boxes / 15)))",
+      "notes": "Base staffing locked at <=15 boxes: 2 staff; 16-35 boxes: 2-3 staff."
+    },
+    {
+      "id": "OED-06",
+      "title": "Frozen Puree Outsourcing (A) & >3h Kasara Ghat Rescue (B)",
+      "status": "PENDING",
+      "defaultValue": "6A: Outsource to FSSAI-licensed <=-18C processor (NRV credit) | 6B: T1 30-60m/>4.8C, T2 60-90m/>5.0C pre-alert, T3 >120m/3h cap dispatch rescue reefer (<15m transfer)",
+      "notes": "Prevents thermal loss during monsoon/ghat jams."
+    }
+  ],
+  "discrepancies": [
+    {
+      "id": "DISC-01",
+      "topic": "High-Harvest Outer Container: Crates vs EPS Master Boxes",
+      "sourceA": "79-page Master Report Rev 2.0 (uses 46x33 cm EPS master boxes for both modes)",
+      "sourceB": "Dec 6 Handwritten Notebook (LOW = Normal Van + Ice Boxes; HIGH = Reefer Van + Crates)",
+      "status": "OPEN_FOR_DEVANG"
+    },
+    {
+      "id": "DISC-02",
+      "topic": "Mumbai Warehouses & Public Transport / 2 km Rider Mode",
+      "sourceA": "79-page Master Report (only Andheri MIDC hub + Matunga reg. office)",
+      "sourceB": "Dec 6 Handwritten Notebook (mentions Andheri MIDC, Ghatkopar, or Matunga warehouses + public transport for distant / 2 km radius drops)",
+      "status": "OPEN_FOR_DEVANG"
+    },
+    {
+      "id": "DISC-03",
+      "topic": "L1 Punnet QR, 2-Punnet Flat Cardboard Box & HiMedia Extra Reshuffle Tray",
+      "sourceA": "79-page Master Report (QR-01..10 starts at Lot/Inner Box level; reshuffle uses general buffer)",
+      "sourceB": "Dec 6 Handwritten Notebook (1 QR per 250g punnet w/ HiMedia plantation & picking dates; 2 punnets per flat cardboard box; dedicated extra reshuffle tray from HiMedia)",
+      "status": "ADOPTED_IN_DIGITAL_TWIN_PENDING_SOP_REV3"
+    },
+    {
+      "id": "DISC-04",
+      "topic": "Pre-Cool Pulp Temp: <=4.5C Locked vs UC Davis 0+/-0.5C Optimum",
+      "sourceA": "M2L-SOP-2026-01 Rev 2.0 (<=4.5C pre-cool, 5.0C transit, FSSAI chilled <=5.0C)",
+      "sourceB": "UC Davis Postharvest Optimum (0 +/- 0.5C @ 90-95% RH; 1-2C pilot target)",
+      "status": "TOGGLEABLE_IN_ERP_SIMULATOR"
+    },
+    {
+      "id": "DISC-05",
+      "topic": "ColdCube 35L Capacity Spec: 'Vol 34 kg' vs 35.3 L",
+      "sourceA": "Source sheet printed 'Vol 34 kg' alongside OD 69x51x57.5 cm, Tare 30 kg",
+      "sourceB": "Internal dimensions 42x29x29 cm compute to 35.32 L (not 34 kg)",
+      "status": "UNVERIFIED_VENDOR_CHECK"
+    },
+    {
+      "id": "DISC-06",
+      "topic": "Superseded Nov 13 Process 1 Draft (Dawn Picking / 5h Pre-Cool)",
+      "sourceA": "Nov 13 Process 1.pdf (included dawn picking, picker_id, 5h pre-cool, 4-6 punnets/box)",
+      "sourceB": "Rev 2.0 Master Report & Dec 6 Notes (upstream picking belongs to HiMedia; M2Labo starts at dock handover)",
+      "status": "RESOLVED_SUPERSEDED"
+    }
+  ],
+  "exceptions": [
+    {
+      "code": "EXC-01",
+      "severity": "SEV-2",
+      "title": "Biological Clock Exceeded (T3 - T1 > 120 min)",
+      "gate": "QR-01",
+      "recovery": "Flag lot for priority forced-air pre-cool & shortened shelf-life tag."
+    },
+    {
+      "code": "EXC-07",
+      "severity": "SEV-1",
+      "title": "Pre-Cool > 4.5C or Normal Van Logger LED Off",
+      "gate": "QR-02",
+      "recovery": "Hold sealing; return trays to pre-cool or replace/activate EN 12830 logger."
+    },
+    {
+      "code": "EXC-09",
+      "severity": "SEV-1",
+      "title": "FASTag <= INR 1,000 or Driver Auth FAIL",
+      "gate": "QR-04",
+      "recovery": "HARD BLOCK: HOLD DISPATCH until instant FASTag recharge > INR 1,000 & supervisor sign-off."
+    },
+    {
+      "code": "EXC-11",
+      "severity": "SEV-1",
+      "title": "In-Transit Temp > 5.0C or Unscheduled Door Open",
+      "gate": "QR-04",
+      "recovery": "Trigger thermal excursion alert; escalate OED-06B T1/T2/T3 rescue if sustained."
+    },
+    {
+      "code": "EXC-15",
+      "severity": "SEV-1",
+      "title": "Kasara Ghat Jam / Breakdown (>3h Cap)",
+      "gate": "QR-04",
+      "recovery": "Dispatch standby rescue reefer under OED-06B T3 (<15 min door-to-door transfer)."
+    },
+    {
+      "code": "EXC-18",
+      "severity": "SEV-2",
+      "title": "Customer Unavailable at Delivery (Zero Doorstep Abandonment)",
+      "gate": "QR-09",
+      "recovery": "Abort drop; initiate Cold RTO back to Andheri MIDC while holding <=5.0C."
+    },
+    {
+      "code": "EXC-20",
+      "severity": "SEV-1",
+      "title": "MIDC 4-Bucket Mass Balance Mismatch or B3 -> B2 Attempt",
+      "gate": "QR-07",
+      "recovery": "Block allocation; recount B1+B2+B3+B4 and isolate moldy B3 into bio-waste."
+    },
+    {
+      "code": "EXC-26",
+      "severity": "SEV-1",
+      "title": "Reverse Asset Zero-Mixing Firewall Violation (Flow A/B Cross-Mix)",
+      "gate": "QR-10",
+      "recovery": "Quarantine mixed assets immediately; sanitize & re-scan into dedicated loop."
+    },
+    {
+      "code": "EXC-31",
+      "severity": "SEV-2",
+      "title": "3PL Insulated Bag Unreturned (>24h / >72h Deduction)",
+      "gate": "QR-10",
+      "recovery": "Trigger OED-03 SEV-2 escalation at 24h; auto-deduct asset value past 72h."
+    }
+  ]
+}

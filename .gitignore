@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.impeccable/
+.wrangler/
+.env
+.env.*
+.dev.vars
+_legacy/
+exports/
+recordings/
+design/
+assets-pipeline/
+*.log
+.DS_Store
+Thumbs.db

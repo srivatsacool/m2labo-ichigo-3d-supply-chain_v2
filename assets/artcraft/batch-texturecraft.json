@@ -1,0 +1,99 @@
+{
+  "$schema": "https://artcraft.studio/schemas/texturecraft-batch-v1.json",
+  "version": "1.0.0",
+  "project": "M2Labo_Digital_Twin",
+  "description": "Batch TextureCraft AO & curvature baking config for hero Mumbai architectural GLBs once texturecraft-cli is installed.",
+  "tool": "texturecraft-cli",
+  "defaults": {
+    "bakeResolution": 512,
+    "uvPaddingPx": 4,
+    "aoSamples": 64,
+    "aoRayDistance": 1.2,
+    "curvatureRadius": 0.18,
+    "outputFormat": "webp",
+    "quality": 88,
+    "preserveNearestVoxelAlbedo": true
+  },
+  "targets": [
+    {
+      "assetId": "AST-29",
+      "label": "Mumbai Corner Patisserie",
+      "inputGlb": "public/models/ast29_mumbai_patisserie.opt.glb",
+      "outputDir": "public/textures/baked/ast29",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "painted_shopfront_wood", "terracotta_roof_tile"]
+    },
+    {
+      "assetId": "AST-30",
+      "label": "Gateway of India & Skyline",
+      "inputGlb": "public/models/ast30_gateway_of_india_skyline.opt.glb",
+      "outputDir": "public/textures/baked/ast30",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "marine_drive_basalt_seawall"]
+    },
+    {
+      "assetId": "AST-49",
+      "label": "Mumbai Sandstone Apartment",
+      "inputGlb": "public/models/ast49_mumbai_building_sandstone.opt.glb",
+      "outputDir": "public/textures/baked/ast49",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "terracotta_roof_tile"]
+    },
+    {
+      "assetId": "AST-50",
+      "label": "Mumbai Terracotta Corner Block",
+      "inputGlb": "public/models/ast50_mumbai_building_terracotta.opt.glb",
+      "outputDir": "public/textures/baked/ast50",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["terracotta_roof_tile", "painted_shopfront_wood"]
+    },
+    {
+      "assetId": "AST-51",
+      "label": "Mumbai Heritage Cream Flats",
+      "inputGlb": "public/models/ast51_mumbai_building_cream.opt.glb",
+      "outputDir": "public/textures/baked/ast51",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "painted_shopfront_wood"]
+    },
+    {
+      "assetId": "AST-52",
+      "label": "Colaba Art-Deco Apartment",
+      "inputGlb": "public/models/ast52_mumbai_building_artdeco.opt.glb",
+      "outputDir": "public/textures/baked/ast52",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "sidewalk_paver_stone"]
+    },
+    {
+      "assetId": "AST-65",
+      "label": "5-Star Mumbai Hotel Kitchen Receiving Dock",
+      "inputGlb": "public/models/ast65_mumbai_hotel_kitchen_dock.opt.glb",
+      "outputDir": "public/textures/baked/ast65",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "sidewalk_paver_stone", "painted_shopfront_wood"]
+    },
+    {
+      "assetId": "AST-66",
+      "label": "Mumbai Residential Society Tower A",
+      "inputGlb": "public/models/ast66_mumbai_society_tower_terracotta.opt.glb",
+      "outputDir": "public/textures/baked/ast66",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["terracotta_roof_tile", "colaba_sandstone_plaster"]
+    },
+    {
+      "assetId": "AST-67",
+      "label": "Mumbai Residential Society Tower B",
+      "inputGlb": "public/models/ast67_mumbai_society_tower_mint.opt.glb",
+      "outputDir": "public/textures/baked/ast67",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["painted_shopfront_wood", "sidewalk_paver_stone"]
+    },
+    {
+      "assetId": "AST-68",
+      "label": "Society Security Gatehouse & Portico",
+      "inputGlb": "public/models/ast68_society_gatehouse_portico.opt.glb",
+      "outputDir": "public/textures/baked/ast68",
+      "maps": ["ao", "curvature"],
+      "materialBindings": ["colaba_sandstone_plaster", "terracotta_roof_tile", "sidewalk_paver_stone"]
+    }
+  ]
+}

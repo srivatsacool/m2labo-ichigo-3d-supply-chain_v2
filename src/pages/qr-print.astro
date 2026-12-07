@@ -1,0 +1,47 @@
+---
+export const prerender = true;
+import '@/index.css';
+import { SSOT } from '@/data/ssot';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M²Labo Bharat — Printable A4 QR Gate Kit</title>
+  </head>
+  <body class="bg-white text-[#1A1D1F] min-h-screen p-8 overflow-auto">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="flex items-center justify-between border-b pb-4">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-[#1D4F06]">
+            M²Labo Bharat — Printable QR Gate Kit (QR-L1 &amp; QR-01..10)
+          </h1>
+          <p class="text-xs text-slate-600">{SSOT.entity.ownershipBoundary}</p>
+        </div>
+        <a href="/" class="px-4 py-2 rounded-xl bg-[#1D4B2C] text-white text-xs font-semibold">
+          ← Back to 3D World
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {SSOT.qrGates.map((gate) => (
+          <div class="rounded-2xl border-2 border-[#1D4B2C]/20 p-4 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono-num font-bold text-sm text-[#D63333]">{gate.code}</span>
+                <span class="text-[10px] font-mono-num bg-[#F5EFE2] px-2 py-0.5 rounded">{gate.sopRef}</span>
+              </div>
+              <h2 class="font-display font-bold text-sm mt-1 text-[#1D4F06]">{gate.title}</h2>
+              <p class="text-[11px] text-slate-700 mt-1 leading-snug">{gate.hardGateRule}</p>
+            </div>
+            <div class="text-[10px] font-mono-num text-slate-500 border-t pt-2">
+              Role: {gate.role} · State → {gate.nextState}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </body>
+</html>

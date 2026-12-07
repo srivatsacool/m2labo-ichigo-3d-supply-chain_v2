@@ -1,0 +1,46 @@
+{
+  "name": "m2labo-digital-twin",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "M2Labo Bharat — Astro + React Three Fiber Open-World 3D Voxel Supply Chain Journey",
+  "scripts": {
+    "dev": "astro dev --host --port 4321",
+    "build": "node scripts/sync-master-flow.mjs --check && astro build",
+    "preview": "astro preview --host --port 4321",
+    "typecheck": "tsc --noEmit",
+    "sync:ssot": "node scripts/sync-master-flow.mjs",
+    "sync:check": "node scripts/sync-master-flow.mjs --check"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.0",
+    "@astrojs/react": "^4.2.1",
+    "@fontsource/dm-sans": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/outfit": "^5.2.5",
+    "@phosphor-icons/react": "^2.1.7",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.1.2",
+    "@react-three/postprocessing": "^3.0.4",
+    "@tailwindcss/vite": "^4.1.4",
+    "astro": "^5.7.10",
+    "clsx": "^2.1.1",
+    "gsap": "^3.12.7",
+    "postprocessing": "^6.36.7",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4",
+    "three": "^0.175.0",
+    "zod": "^3.24.2",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.175.0",
+    "playwright-core": "^1.59.1",
+    "typescript": "^5.8.2"
+  }
+}

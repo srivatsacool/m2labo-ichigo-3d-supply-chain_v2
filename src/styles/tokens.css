@@ -1,0 +1,40 @@
+:root {
+  --forest-cta: #1d4b2c;
+  --chilli-ink: #1d4f06;
+  --ichigo-crimson: #d63333;
+  --ichigo-deep: #b91c1c;
+  --coriander-green: #488a0f;
+  --garlic-green: #869f39;
+  --mint-glow: #4ade80;
+  --glacier-cyan: #0ea5e9;
+  --glacier-light: #7fe3f5;
+  --reverse-loop-a: #0284c7;
+  --reverse-loop-b: #38bdf8;
+  --roti-amber: #c7a54e;
+  --warm-cream: #f5efe2;
+  --pale-cream: #ebe8d2;
+  --soft-straw: #dbd6af;
+  --matte-charcoal: #1a1d1f;
+
+  --glass-light-bg: rgba(255, 252, 245, 0.84);
+  --glass-light-border: 1px solid rgba(255, 255, 255, 0.72);
+  --glass-light-shadow: 0 12px 32px rgba(23, 59, 35, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-light-blur: blur(14px) saturate(140%);
+
+  --glass-dark-bg: rgba(18, 36, 24, 0.78);
+  --glass-dark-border: 1px solid rgba(255, 255, 255, 0.16);
+  --glass-dark-shadow: 0 14px 36px rgba(9, 20, 13, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-dark-blur: blur(16px) saturate(135%);
+
+  --glass-cream-bg: rgba(247, 242, 231, 0.94);
+  --glass-cream-border: 1px solid rgba(29, 75, 44, 0.14);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-light-bg: #fcf9f2;
+    --glass-dark-bg: #14281b;
+    --glass-light-blur: none;
+    --glass-dark-blur: none;
+  }
+}
